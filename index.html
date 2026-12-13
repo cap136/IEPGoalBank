@@ -2506,6 +2506,9 @@ $("#homeNew").onclick = e=>newStudent(e.currentTarget);
 const _renderSheetH = renderSheet;
 renderSheet = function(){ _renderSheetH(); if(!$("#view-scores").hidden) drawProfile(); };
 show("home");
+/* links from other sites, like the ETR Builder: ?q=words&area=reading opens the Goal bank already searching */
+(()=>{ try{ const P = new URLSearchParams(location.search), q = P.get("q"), ar = P.get("area");
+  if(q || ar){ state.q = q || ""; if(ar && DOMAINS[ar]) state.domain = ar; show("bank"); setTimeout(()=>{ if(typeof openDD==="function") openDD(); }, 80); } }catch(e){} })();
 
 renderAllBank(); renderActs(); renderSheet(); applyLayout(); drawSteps();
 </script>
