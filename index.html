@@ -1830,12 +1830,18 @@ function applyLook(){
   set("--accent", L.accent); set("--accent-soft", L.accent ? `color-mix(in srgb, ${L.accent} 18%, var(--surface))` : "");
   set("--bg", L.bg); set("--surface", L.surface); set("--ink", L.ink); set("--hl", L.hl);
   set("--r", L.radius!=null && L.radius!=="" ? L.radius+"px" : "");
+  set("--rl", L.radius!=null && L.radius!=="" ? Math.round(L.radius*1.4)+"px" : "");
   if(L.font && FONTS[L.font]){ loadFont(L.font); set("--font-body", FONTS[L.font]); } else set("--font-body","");
   if(L.dfont && FONTS[L.dfont]){ loadFont(L.dfont); set("--font-display", FONTS[L.dfont]); } else set("--font-display","");
   const size = +L.size || 100;
   st.fontSize = size===100 ? "" : size+"%";
   document.body.style.fontSize = size===100 ? "" : (15*size/100)+"px";
   if(L.theme==="light"||L.theme==="dark") r.dataset.theme = L.theme; else delete r.dataset.theme;
+  let xs = document.getElementById("lookExtra"); if(!xs){ xs = document.createElement("style"); xs.id = "lookExtra"; document.head.appendChild(xs); }
+  const BOX = ".panel,.builder,.card,.item,.sheet,.act,.preview,.sec.adapt,.namebox";
+  const SH = {soft:"0 2px 8px rgba(0,0,0,.10)", strong:"0 6px 18px rgba(0,0,0,.20)", pop:"5px 5px 0 var(--ink)"}[L.shadow];
+  const OL = {none:"0", thick:"2px", bold:"3px"}[L.outline];
+  xs.textContent = (SH ? `${BOX}{box-shadow:${SH}!important}` : "") + (OL ? `${BOX},.btn,.chip,.tabs{border-width:${OL}!important;border-style:solid!important}` + (L.outline!=="none"?`${BOX}{border-color:var(--ink)!important}`:"") : "");
   const logo = $("#siteLogo");
   if(L.logo){ logo.src = L.logo; logo.hidden = false; logo.style.maxHeight = (L.logoSize||64)+"px"; } else { logo.hidden = true; logo.removeAttribute("src"); }
   document.title = L.tabTitle || $("header.top h1").textContent || "IEP Goal Bank";
@@ -2046,6 +2052,8 @@ function drawAdmin(){
     ${row("Text font", `<select data-look="font">${fontOpts(L.font)}</select>`)}
     ${row("Heading font", `<select data-look="dfont">${fontOpts(L.dfont)}</select>`)}
     ${row("Text size", `<input type="range" min="80" max="140" step="5" data-look="size" value="${L.size||100}"><span>${L.size||100}%</span>`)}
+    ${row("Shadows", `<select data-look="shadow"><option value="">None</option>${[["soft","Soft"],["strong","Strong"],["pop","Bold offset"]].map(([v,l])=>`<option value="${v}" ${L.shadow===v?"selected":""}>${l}</option>`).join("")}</select>`)}
+    ${row("Outlines", `<select data-look="outline"><option value="">Thin (default)</option>${[["none","None"],["thick","Thick"],["bold","Extra thick"]].map(([v,l])=>`<option value="${v}" ${L.outline===v?"selected":""}>${l}</option>`).join("")}</select>`)}
     ${row("Rounded corners", `<input type="range" min="0" max="24" data-look="radius" value="${L.radius!=null&&L.radius!==""?L.radius:10}">`)}
     ${row("Light or dark", `<select data-look="theme"><option value="">Match the device</option><option value="light" ${L.theme==="light"?"selected":""}>Always light</option><option value="dark" ${L.theme==="dark"?"selected":""}>Always dark</option></select>`)}
     ${row("Visitors", `<select data-look="visitorEdit"><option value="">Can use Edit (their own browser only)</option><option value="no" ${L.visitorEdit===false?"selected":""}>Can't edit</option></select>`)}

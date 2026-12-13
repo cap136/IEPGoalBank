@@ -191,3 +191,12 @@ html:not(.pe-showdel) .pe-del{display:none!important}
 .tabs .pe-toggle svg{width:16px;height:16px}
 .tabs .pe-toggle[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media print{.pe-toggle,.pe-bar,.pe-pal,.pe-panel,.pe-tools,.pe-tip{display:none!important}}
+
+/* easier sizing: live size tag, bigger handles to grab (especially on a phone) */
+.pe-sizetag{position:fixed;z-index:2000;background:#13201f;color:#fff;font:800 13px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px #0004;white-space:nowrap}
+.pe-sizetag[hidden]{display:none}
+.pe-h[data-h="nw"],.pe-h[data-h="ne"],.pe-h[data-h="sw"],.pe-h[data-h="se"]{z-index:3}
+.pe-h[data-h="nw"]::after,.pe-h[data-h="ne"]::after,.pe-h[data-h="sw"]::after,.pe-h[data-h="se"]::after,.pe-h[data-h="rot"]::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+@media (pointer:coarse){.pe-h:not([data-h="n"]):not([data-h="s"]):not([data-h="e"]):not([data-h="w"]){width:26px;height:26px;margin:-13px 0 0 -13px}
+ .pe-h[data-h="n"],.pe-h[data-h="s"]{width:36px;height:16px;margin:-8px 0 0 -18px}
+ .pe-h[data-h="e"],.pe-h[data-h="w"]{width:16px;height:36px;margin:-18px 0 0 -8px}}

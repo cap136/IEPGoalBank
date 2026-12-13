@@ -32,3 +32,9 @@ Use `?admin=off` to turn admin off on a device.
 On admin devices, **Edit page** in the tab bar turns on the page editor (the same one as Staff Training and SchoolHub).
 Tap anything to pick it, tap again to type, drag to move, corner dots resize, the handle turns it. The Tools box has text, sticky notes, pen, marker, boxes, shapes, cover up, pictures and frames, snap and grid, undo and redo.
 Each tab is its own page. Edits save as you go and publish with your other site settings when GitHub is connected in the Admin box (pictures go to `settings/pics/`).
+
+### Sizing things
+- Pull a corner dot on words to make the text bigger or smaller (hold Shift to stretch it like a picture instead).
+- Side dots change width or height. A size tag shows the text size, width × height, or the turn angle while you pull.
+- A− and A+ on the little toolbar size text in steps; on boxes, pictures and shapes they grow or shrink them. Keyboard: + and − (or ] and [).
+- Admin → Look also has Shadows and Outlines.
