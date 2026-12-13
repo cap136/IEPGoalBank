@@ -208,6 +208,7 @@ body:not([data-view="bank"]) .note, body:not([data-view="bank"]) .note-tools{dis
 .hero{margin-top:18px;padding:22px;border-radius:16px;background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line)}
 .hero h2{font-size:1.5rem;margin:0 0 6px}
 .hero .help{max-width:70ch;font-size:.95rem;margin:0}
+.herolink{margin:8px 0 0;font-weight:700}
 .hero .row{margin-top:14px;align-items:center;gap:10px}
 .working{font-weight:700}
 .homeh{font-family:var(--font-display);font-size:1.05rem;margin:26px 0 10px}
@@ -229,7 +230,8 @@ body:not([data-view="bank"]) .note, body:not([data-view="bank"]) .note-tools{dis
 .area .an{font-weight:700;min-width:0;overflow-wrap:break-word;hyphens:auto;line-height:1.25}
 .area .ac{font-size:.78rem;color:var(--muted)}
 .area.isneed{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{text-decoration:none}
 .tile.mini{padding:14px}
 .profile{margin-top:18px}
 .needchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -394,6 +396,7 @@ select.mini{padding:1px 4px}
     <div class="hero">
       <h2>Write IEP goals in four steps</h2>
       <p class="help">Set up who the goals are for, pick goals from the bank, fill in the blanks and choose activities, then copy or print a goal sheet. Use initials or a student code; copies can leave the name out.</p>
+      <p class="herolink"><a href="about.html">How it works and what's inside</a></p>
       <div class="row" id="homeResume" hidden><span class="working" id="homeWorking"></span><button type="button" class="btn primary" data-continue>Continue</button><button type="button" class="btn ghost" id="homeNew">Start a new student</button></div>
     </div>
     <h3 class="homeh">Start here</h3>
@@ -410,6 +413,7 @@ select.mini{padding:1px 4px}
       <button type="button" class="tile mini" data-view-go="acts"><span class="tile-t">Activity bank</span><span class="tile-d">Teaching activities with materials and steps, linked to goals.</span></button>
       <button type="button" class="tile mini" data-view-go="add"><span class="tile-t">Add your own goals</span><span class="tile-d">Write goals with blanks, or paste in goals from past IEPs.</span></button>
       <button type="button" class="tile mini" data-view-go="scores"><span class="tile-t">ABLLS-R scores</span><span class="tile-d">Paste scores to get goal suggestions by level.</span></button>
+      <a class="tile mini" href="about.html"><span class="tile-t">About this site</span><span class="tile-d">What's inside, how saving works, privacy and common questions.</span></a>
     </div>
   </section>
 

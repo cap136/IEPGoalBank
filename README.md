@@ -5,6 +5,7 @@ Search, individualize and print IEP goals and objectives, with ABLLS-R levels an
 Split out of [Teacher Dash](https://cap136.github.io/teacher_dash/) as its own site.
 
 - **Site:** https://cap136.github.io/IEPGoalBank/
+- **About page:** https://cap136.github.io/IEPGoalBank/about.html (what it is, how to start, privacy, questions)
 - **Goal bank:** search and filter goals by area
 - **Builder:** fill in a goal for one student and pick objectives and activities
 - **Goal sheet:** the student's goals, ready to copy or print
