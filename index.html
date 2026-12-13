@@ -223,11 +223,11 @@ body:not([data-view="bank"]) .note, body:not([data-view="bank"]) .note-tools{dis
 .tile-s{margin-top:auto;font-size:.78rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile-s[hidden]{display:none}
 .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.area{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.area{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:2px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .area:hover{box-shadow:0 4px 12px rgba(0,0,0,.07)}
 .area .dot{display:none}
-.area .an{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
-.area .ac{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.area .an{font-weight:700;min-width:0;overflow-wrap:break-word;hyphens:auto;line-height:1.25}
+.area .ac{font-size:.78rem;color:var(--muted)}
 .area.isneed{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
 .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .tile.mini{padding:14px}
@@ -259,6 +259,7 @@ html{scroll-behavior:smooth}
 .steps li button:hover{border-color:var(--accent)}
 .steps .num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted);font-family:var(--font-display);font-weight:700}
 .steps .st{display:flex;flex-direction:column;min-width:0}
+.steps .st strong,.steps .sub,.tile-t,.tile-d,.item .t,.item .m,.eyebrow,.chip,.hero h2,.homeh{overflow-wrap:break-word;min-width:0}
 .steps .st strong{font-family:var(--font-display);font-weight:600}
 .steps .sub{font-size:.8rem;color:var(--muted)}
 .steps li.now button{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -2395,7 +2396,9 @@ renderBuilder = function(){
     $("#builder").innerHTML = `<div class="pickfirst"><h2>Pick a goal to start</h2><p class="help">${need.length ? "Showing goals for this student's areas: "+need.map(k=>esc(DOMAINS[k].label)).join(", ")+"." : "Search the box above, or tap an area to see its goals."}</p><button type="button" class="btn primary" data-showgoals>Show goals</button></div>`;
     return;
   }
-  _renderBuilderF(); const b=$("#builder"); if(!b.querySelector(".backlist")) b.insertAdjacentHTML("afterbegin", `<button type="button" class="pillbtn backlist" data-backlist>Back to the goal list</button>`); };
+  _renderBuilderF();
+  const fitField = inp=>{ const f = inp.closest(".field"); if(f && !f.dataset.w0){ f.dataset.w0 = f.classList.contains("wide") ? "1" : "0"; } if(f && f.dataset.w0==="0") f.classList.toggle("wide", (inp.value||inp.placeholder||"").length > 26); };
+  $("#builder").querySelectorAll("input[data-k]").forEach(inp=>{ fitField(inp); inp.title = inp.value; inp.addEventListener("input", ()=>{ fitField(inp); inp.title = inp.value; }); }); const b=$("#builder"); if(!b.querySelector(".backlist")) b.insertAdjacentHTML("afterbegin", `<button type="button" class="pillbtn backlist" data-backlist>Back to the goal list</button>`); };
 const _renderSheetF = renderSheet;
 renderSheet = function(){ _renderSheetF(); if(typeof drawSteps==="function") drawSteps(); };
 drawSteps();
