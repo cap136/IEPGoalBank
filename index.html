@@ -178,6 +178,36 @@ code{background:var(--sunk);padding:0 4px;border-radius:4px;font-size:.85em}
   .sheet{border:0;padding:0;max-width:none}
   .sheet-head .field input{border:0;border-bottom:1px solid #000;border-radius:0;padding:2px 0}
 }
+
+/* ---- edit mode ---- */
+[hidden]{display:none!important}
+.edit-toggle{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.edit-toggle[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.item{position:relative;cursor:pointer;font:inherit;color:inherit}
+.act,.card{position:relative}
+.eh-grip,.eh-x,.eh-only,.eh-hint{display:none}
+body.editing .eh-only{display:inline-flex}
+body.editing .eh-hint{display:block;font-size:.78rem;color:var(--muted);margin-top:6px}
+body.editing .eh-grip{display:inline-flex;align-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--muted);font-weight:700;letter-spacing:-2px;padding:2px 8px 2px 2px}
+body.editing .eh-x{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font:inherit;font-size:.75rem;line-height:1;cursor:pointer;z-index:2}
+body.editing .eh-x:hover{color:var(--ink);border-color:var(--ink)}
+.item .eh-x,.act .eh-x,.card .eh-x{position:absolute;top:6px;right:6px}
+body.editing .item .eh-grip{position:absolute;right:4px;bottom:6px}
+body.editing .item{padding-right:40px}
+#objs li{position:relative}
+body.editing #objs li .eh-x{margin-left:8px;vertical-align:middle}
+body.editing [data-e]{outline:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:3px;cursor:text}
+body.editing [data-e]:focus{outline:2px solid var(--accent);background:var(--surface);color:var(--ink)}
+body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
+.is-hidden{opacity:.45}
+.dragging{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:5}
+#editBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 10px 8px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.88rem}
+#editBar[hidden]{display:none}
+#editBar .bar-grip{cursor:grab;touch-action:none;user-select:none;padding:4px 6px;opacity:.7;font-weight:700;letter-spacing:-2px}
+#editBar button{border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:inherit;border-radius:10px;padding:4px 10px;font:inherit;cursor:pointer}
+#editBar button.primary{background:var(--bg);color:var(--ink)}
+#editBar.small .bar-text,#editBar.small .bar-more{display:none}
+@media print{#editBar,.edit-toggle,.eh-x,.eh-grip,.eh-only,.eh-hint{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -188,11 +218,12 @@ code{background:var(--sunk);padding:0 4px;border-radius:4px;font-size:.85em}
       <p>Pick a goal, fill in the student's details, choose matching activities, and build a printable goal sheet.</p>
     </div>
     <div class="tabs" role="tablist">
-      <button role="tab" id="tab-bank" aria-selected="true" data-view="bank">Goal bank</button>
-      <button role="tab" id="tab-scores" aria-selected="false" data-view="scores">Student scores</button>
-      <button role="tab" id="tab-acts" aria-selected="false" data-view="acts">Activities</button>
-      <button role="tab" id="tab-add" aria-selected="false" data-view="add">Add goals</button>
-      <button role="tab" id="tab-sheet" aria-selected="false" data-view="sheet">Goal sheet<span class="count" id="sheetCount">0</span></button>
+      <button role="tab" id="tab-bank" aria-selected="true" data-view="bank"><span class="tl">Goal bank</span></button>
+      <button role="tab" id="tab-scores" aria-selected="false" data-view="scores"><span class="tl">Student scores</span></button>
+      <button role="tab" id="tab-acts" aria-selected="false" data-view="acts"><span class="tl">Activities</span></button>
+      <button role="tab" id="tab-add" aria-selected="false" data-view="add"><span class="tl">Add goals</span></button>
+      <button role="tab" id="tab-sheet" aria-selected="false" data-view="sheet"><span class="tl">Goal sheet</span><span class="count" id="sheetCount">0</span></button>
+      <button type="button" class="edit-toggle" id="editToggle" aria-pressed="false">Edit</button>
     </div>
   </header>
   <p class="note">Goals marked "Your ABLLS-R goal bank" and "Your ABLLS-R domain starters" come from your own Drive files. Goals marked "Generic by ABLLS-R level" were written for this draft from your level cutoffs and Ohio standard links, and "Starter examples" were also written for this draft. Both need your review. Use placeholders or initials while testing, and keep real student records in your district's IEP system.</p>
@@ -299,7 +330,17 @@ code{background:var(--sunk);padding:0 4px;border-radius:4px;font-size:.85em}
   </section>
 </div>
 
+
+<div id="editBar" hidden role="region" aria-label="Edit mode">
+  <span class="bar-grip" title="Drag to move this box">⋮⋮</span>
+  <span class="bar-text">Tap any text to change it. Drag ⋮⋮ to move. × hides. Changes save when you tap off.</span>
+  <span class="bar-more"><button type="button" id="resetAllEdits">Undo all edits</button></span>
+  <button type="button" id="barShrink" title="Shrink">–</button>
+  <button type="button" class="primary" id="editDone">Done</button>
+</div>
 <script>
+var EDITMODE = false, actEditsApplied = false;
+var EDITS = (()=>{ let v=null; try{ v=JSON.parse(localStorage.getItem("igb:edits")||"null"); }catch(e){} v = v||{}; return {g:v.g||{}, a:v.a||{}, order:v.order||[], hidden:v.hidden||[], ahide:v.ahide||[], text:v.text||{}}; })();
 const DOMAINS = {
   reading:{label:"Reading", c:"--d-reading"},
   writing:{label:"Writing & fine motor", c:"--d-writing"},
@@ -545,7 +586,7 @@ const ACT = Object.fromEntries(ACTS.map(a=>[a.id,a]));
 const ABLLS = {A:"Cooperation & reinforcer effectiveness",B:"Visual performance",C:"Receptive language",D:"Motor imitation",E:"Vocal imitation",F:"Requests",G:"Labeling",H:"Intraverbals",I:"Spontaneous vocalizations",J:"Syntax & grammar",K:"Play & leisure",L:"Social interaction",M:"Group instruction",N:"Classroom routines",P:"Generalized responding",Q:"Reading",R:"Math",S:"Writing",T:"Spelling",U:"Dressing",V:"Eating",W:"Grooming",X:"Toileting",Y:"Gross motor",Z:"Fine motor"};
 const SOURCES = {yours:"Your ABLLS-R goal bank (B & C)", starters:"Your ABLLS-R domain starters", levels:"Generic by ABLLS-R level + Ohio standards", bank:"Starter examples", ablls:"ABLLS-R based", previous:"Previous IEP goal", school:"School-written"};
 let CUSTOM = [];
-const allGoals = ()=>[...CUSTOM, ...YOURS, ...BUILTIN];
+const allGoals = ()=>applyEdits([...CUSTOM, ...YOURS, ...BUILTIN]);
 /* ===== Caitlin's own work, loaded from her Drive =====
    Clusters: "IEP_Goal_Bank_ABLLS_Domains_B_C.docx" (annual goals + STOs) and the "Goal Clusters (B-C)" tab of
    "I.S. – ABLLS-R Profile Builder" (activities, underlying skills, discipline).
@@ -943,11 +984,13 @@ function matches(g,q){
 function renderList(){
   const list = allGoals().filter(g=>(state.domain==="all"||g.d===state.domain)&&matches(g,state.q));
   $("#goalList").innerHTML = list.length ? list.map(g=>`
-    <button class="item" style="--c:${color(g.d)}" data-id="${g.id}" aria-current="${g.id===state.selected}">
-      <span><span class="t">${esc(g.title)}</span>${g.lvl?` <span class="lvl">${esc(LEVELS[g.lvl].split(" ")[0])}</span>`:""} <span class="lvl mode">${esc(MODES[detectMode(g)].label.split(" ")[0])}</span><br><span class="m">${esc(DOMAINS[g.d].label)}${g.ab?` · ABLLS-R ${g.ab}`:""} · ${g.acts.length} activities${g.source?` · <span class="src">${esc(SOURCES[g.source]||"School-written")}</span>`:""}</span></span>
-    </button>`).join("") : `<p class="empty">No goals match. Try a shorter word, or pick "All areas".</p>`;
+    <div class="item${EDITS.hidden.includes(g.id)?" is-hidden":""}" role="button" tabindex="0" style="--c:${color(g.d)}" data-id="${g.id}" aria-current="${g.id===state.selected}">
+      <span class="eh-grip" title="Drag to move">⋮⋮</span><button type="button" class="eh-x" data-hide="${g.id}" title="${EDITS.hidden.includes(g.id)?"Show this goal":"Hide this goal"}">${EDITS.hidden.includes(g.id)?"Show":"×"}</button>
+      <span><span class="t" data-e="g:${g.id}:title">${esc(g.title)}</span>${g.lvl?` <span class="lvl">${esc(LEVELS[g.lvl].split(" ")[0])}</span>`:""} <span class="lvl mode">${esc(MODES[detectMode(g)].label.split(" ")[0])}</span><br><span class="m">${esc(DOMAINS[g.d].label)}${g.ab?` · ABLLS-R ${g.ab}`:""} · ${g.acts.length} activities${g.source?` · <span class="src">${esc(SOURCES[g.source]||"School-written")}</span>`:""}</span></span>
+    </div>`).join("") : `<p class="empty">No goals match. Try a shorter word, or pick "All areas".</p>`;
 }
-$("#goalList").onclick = e=>{const b=e.target.closest(".item"); if(!b) return; state.selected=b.dataset.id; renderList(); renderBuilder(); if(innerWidth<860) $("#builder").scrollIntoView({behavior:"smooth"});};
+$("#goalList").onclick = e=>{if(e.target.closest(".eh-grip,.eh-x")) return; const b=e.target.closest(".item"); if(!b) return;
+  if(EDITMODE){ if(b.dataset.id!==state.selected){ state.selected=b.dataset.id; document.querySelectorAll("#goalList .item").forEach(x=>x.setAttribute("aria-current", x===b)); renderBuilder(); } return; } state.selected=b.dataset.id; renderList(); renderBuilder(); if(innerWidth<860) $("#builder").scrollIntoView({behavior:"smooth"});};
 
 function renderBuilder(){
   const g = allGoals().find(x=>x.id===state.selected) || BUILTIN[0];
@@ -959,7 +1002,7 @@ function renderBuilder(){
   $("#builder").style.setProperty("--c", color(g.d));
   $("#builder").innerHTML = `
     <div class="eyebrow">${esc(DOMAINS[g.d].label)}${g.ab?` · ABLLS-R area ${g.ab}, ${esc(ABLLS[g.ab])}`:""}${g.source?` · ${esc(SOURCES[g.source]||"School-written")}`:""}</div>
-    <h2>${esc(g.title)} <span class="lvl mode">${esc(MODES[detectMode(g)].label)}</span></h2>
+    <h2><span data-e="g:${g.id}:title">${esc(g.title)}</span> <span class="lvl mode">${esc(MODES[detectMode(g)].label)}</span></h2>
     ${g.refs||g.team?`<p class="std">${g.refs?`ABLLS-R ref: ${esc(g.refs)}`:""}${g.team?` · Team: ${esc(g.team)}`:""}${g.skills?`<br>Underlying skills: ${esc(g.skills)}`:""}${g.std?`<br>Ohio standards: ${esc(g.std)}`:""}</p>`:""}
     ${g.link?`<p class="help"><strong>${g.lvl?"What this level means":"How it links to the IEP"}:</strong> ${esc(g.link)}</p>`:""}
     <div class="fields">
@@ -971,6 +1014,7 @@ function renderBuilder(){
     </div>
     <div class="preview" id="preview" aria-live="polite"></div>
     <div class="sec" id="objSec" ${g.obj.length||state.objOverride[g.id]?"":"hidden"}><h3>Short-term objectives <span class="lvl" id="objTag" hidden>Built from your choices</span></h3><ol class="obj" id="objs"></ol>
+      <button class="btn ghost eh-only" id="addObj" type="button">+ Add objective</button>
       <button class="btn ghost" id="restoreObj" type="button" hidden>Restore original objectives</button></div>
     <div class="sec adapt">
       <h3>Adapt and build objectives</h3>
@@ -998,9 +1042,10 @@ function renderBuilder(){
     </div>
     <div class="sec"><h3>Matching activities</h3>${g.acts.length?"":`<p class="empty" style="padding:0">No activities linked yet. Edit this goal on the Add goals tab to link some.</p>`}
       <div class="acts">${g.acts.map(id=>{const a=ACT[id];return `
-        <label class="act"><input type="checkbox" data-act="${id}" ${chosen.includes(id)?"checked":""}>
-          <span><span class="t">${esc(a.title)}</span><br><span class="k">${esc(a.kind)}</span></span>
-          <details><summary>How to use</summary><div class="k">${a.mine&&!a.steps.length?"":"Materials: "}${esc(a.mat)}</div>${a.steps.length?`<ul>${a.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}</details>
+        <label class="act${EDITS.ahide.includes(id)?" is-hidden":""}"><input type="checkbox" data-act="${id}" ${chosen.includes(id)?"checked":""}>
+          <button type="button" class="eh-x" data-ahide="${id}" title="${EDITS.ahide.includes(id)?"Show this activity":"Hide this activity"}">${EDITS.ahide.includes(id)?"Show":"×"}</button>
+          <span><span class="t" data-e="a:${id}:title">${esc(a.title)}</span><br><span class="k" data-e="a:${id}:kind">${esc(a.kind)}</span></span>
+          <details><summary>How to use</summary><div class="k">${a.mine&&!a.steps.length?"":"Materials: "}<span data-e="a:${id}:mat">${esc(a.mat)}</span></div>${a.steps.length?`<ul>${a.steps.map((s,si)=>`<li data-e="a:${id}:steps:${si}">${esc(s)}</li>`).join("")}</ul>`:""}</details>
         </label>`}).join("")}</div>
     </div>
     <div class="row">
@@ -1008,14 +1053,20 @@ function renderBuilder(){
       <button class="btn" id="copyGoal">Copy goal text</button>
       <button class="btn ghost" id="resetGoal">Reset fields</button>
       ${g.custom?`<button class="btn ghost" id="editGoal">Edit in bank</button>`:""}
+      ${EDITS.g[g.id]?`<button class="btn ghost eh-only" id="undoGoalEdits">Undo my edits to this goal</button>`:""}
       <span class="toast" id="toast" role="status"></span>
     </div>`;
   const upd = ()=>{
     const v = valuesFor(g);
-    $("#preview").innerHTML = fill(g.t, v, true);
-    const ov = state.objOverride[g.id];
-    $("#objs").innerHTML = ov ? ov.map(o=>`<li>${esc(o)}</li>`).join("") : g.obj.map(o=>`<li>${fill(o, v, true)}</li>`).join("");
-    $("#objTag").hidden = !ov; $("#restoreObj").hidden = !ov || !g.obj.length; $("#objSec").hidden = !ov && !g.obj.length;
+    const ov = EDITMODE ? null : state.objOverride[g.id];
+    if(EDITMODE){
+      $("#preview").innerHTML = `<span data-e="g:${g.id}:t">${esc(g.t)}</span><span class="eh-hint">Words in {curly braces} fill in from the boxes above.</span>`;
+      $("#objs").innerHTML = g.obj.map((o,i)=>`<li data-oi="${i}"><span class="eh-grip" title="Drag to move">⋮⋮</span><span data-e="g:${g.id}:obj:${i}">${esc(o)}</span><button type="button" class="eh-x" data-orm="${i}" title="Remove">×</button></li>`).join("");
+    } else {
+      $("#preview").innerHTML = fill(g.t, v, true);
+      $("#objs").innerHTML = ov ? ov.map(o=>`<li>${esc(o)}</li>`).join("") : g.obj.map(o=>`<li>${fill(o, v, true)}</li>`).join("");
+    }
+    $("#objTag").hidden = !ov; $("#restoreObj").hidden = !ov || !g.obj.length; $("#objSec").hidden = !EDITMODE && !ov && !g.obj.length;
     const a = state.adapt[g.id];
     const L = g.ab || FUNC_DOMAIN[g.d];
     $("#trackLine").innerHTML = a.track==="functional"
@@ -1053,6 +1104,7 @@ function renderBuilder(){
   $("#copyGoal").onclick = ()=>copyText(fill(g.t, valuesFor(g), false), "#toast");
   $("#resetGoal").onclick = ()=>{delete state.values[g.id]; delete state.chosen[g.id]; delete state.adapt[g.id]; delete state.objOverride[g.id]; renderBuilder();};
   if(g.custom) $("#editGoal").onclick = ()=>{startEdit(g); show("add");};
+  bindBuilderEdits(g);
 }
 
 function planText(g){
@@ -1063,11 +1115,11 @@ function planText(g){
 let actDomain="all", actQ="";
 function renderActs(){
   renderChips($("#actChips"), actDomain, d=>{actDomain=d; renderActs();});
-  const list = ACTS.filter(a=>(actDomain==="all"||a.d===actDomain) && (!actQ || (a.title+" "+a.kind+" "+a.mat+" "+a.steps.join(" ")).toLowerCase().includes(actQ.toLowerCase())));
+  const list = ACTS.filter(a=>(EDITMODE||!EDITS.ahide.includes(a.id)) && (actDomain==="all"||a.d===actDomain) && (!actQ || (a.title+" "+a.kind+" "+a.mat+" "+a.steps.join(" ")).toLowerCase().includes(actQ.toLowerCase())));
   $("#actList").innerHTML = list.map(a=>{
     const used = allGoals().filter(g=>g.acts.includes(a.id));
-    return `<article class="card" style="--c:${color(a.d)}"><div class="t">${esc(a.title)}</div><div class="k">${esc(a.kind)} · ${esc(DOMAINS[a.d].label)}</div>
-      <div class="k" style="margin-top:6px">${a.mine&&!a.steps.length?"":"Materials: "}${esc(a.mat)}</div>${a.steps.length?`<ul>${a.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
+    return `<article class="card${EDITS.ahide.includes(a.id)?" is-hidden":""}" style="--c:${color(a.d)}"><button type="button" class="eh-x" data-ahide="${a.id}" title="${EDITS.ahide.includes(a.id)?"Show this activity":"Hide this activity"}">${EDITS.ahide.includes(a.id)?"Show":"×"}</button><div class="t" data-e="a:${a.id}:title">${esc(a.title)}</div><div class="k"><span data-e="a:${a.id}:kind">${esc(a.kind)}</span> · ${esc(DOMAINS[a.d].label)}</div>
+      <div class="k" style="margin-top:6px">${a.mine&&!a.steps.length?"":"Materials: "}<span data-e="a:${a.id}:mat">${esc(a.mat)}</span></div>${a.steps.length?`<ul>${a.steps.map((s,si)=>`<li data-e="a:${a.id}:steps:${si}">${esc(s)}</li>`).join("")}</ul>`:""}
       <div class="used">Supports: ${used.map(g=>`<a href="#" data-goto="${g.id}" style="color:var(--accent)">${esc(g.title)}</a>`).join(", ")}</div></article>`;
   }).join("") || `<p class="empty">No activities match.</p>`;
 }
@@ -1131,7 +1183,7 @@ function show(view){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===view));
   ["bank","scores","acts","add","sheet"].forEach(v=>$("#view-"+v).hidden = v!==view);
 }
-document.querySelector(".tabs").onclick = e=>{const b=e.target.closest("button"); if(b) show(b.dataset.view);};
+document.querySelector(".tabs").onclick = e=>{const b=e.target.closest("button[data-view]"); if(b) show(b.dataset.view);};
 function renderAllBank(){
   renderChips($("#domainChips"), state.domain, d=>{state.domain=d; renderAllBank();});
   $("#q").value = state.q; renderList(); renderBuilder();
@@ -1367,6 +1419,221 @@ $("#stuList").onclick=e=>{const b=e.target.closest("[data-stu]"); if(b){curStu=b
 $("#addStu").onsubmit=e=>{e.preventDefault(); const v=$("#newStu").value.trim(); if(!v) return; const s={id:newId(),initials:v,grade:"",abl:{},tests:[]}; students.push(s); curStu=s.id; $("#newStu").value=""; saveStudents(); renderScores();};
 $("#pasteForm").onsubmit=e=>{e.preventDefault(); const msg=importScores($("#pasteBox").value); flash("#pasteToast",msg); if(/^Imported/.test(msg)) $("#pasteBox").value=""; renderScores();};
 renderScores();
+
+/* ---- edit mode: tap text to change it, drag to reorder, × to hide; saves when you tap off ---- */
+function saveEdits(){ try{ localStorage.setItem("igb:edits", JSON.stringify(EDITS)); }catch(e){} }
+
+function applyActEdits(){
+  ACTS.forEach(a=>{
+    a._o ||= {title:a.title, kind:a.kind, mat:a.mat, steps:(a.steps||[]).slice()};
+    const e = EDITS.a[a.id] || {};
+    a.title = e.title ?? a._o.title; a.kind = e.kind ?? a._o.kind; a.mat = e.mat ?? a._o.mat;
+    a.steps = e.steps ? e.steps.slice() : a._o.steps.slice();
+  });
+  actEditsApplied = true;
+}
+function applyEdits(list){
+  if(!actEditsApplied) applyActEdits();
+  list.forEach(g=>{
+    g._o ||= {title:g.title, t:g.t, obj:(g.obj||[]).slice(), acts:(g.acts||[]).slice()};
+    const e = EDITS.g[g.id] || {};
+    g.title = e.title ?? g._o.title; g.t = e.t ?? g._o.t;
+    g.obj = e.obj ? e.obj.slice() : g._o.obj.slice();
+    g.acts = g._o.acts.filter(id=>ACT[id] && (EDITMODE || !EDITS.ahide.includes(id)));
+  });
+  let out = EDITMODE ? list : list.filter(g=>!EDITS.hidden.includes(g.id));
+  if(EDITS.order.length){
+    const idx = new Map(EDITS.order.map((id,i)=>[id,i]));
+    out = out.map((g,i)=>[g,i]).sort((a,b)=>((idx.get(a[0].id)??-1)-(idx.get(b[0].id)??-1)) || a[1]-b[1]).map(x=>x[0]);
+  }
+  return out;
+}
+const goalById = id => applyEdits([...CUSTOM, ...YOURS, ...BUILTIN]).find(g=>g.id===id);
+
+/* page text (headings, labels, notes) */
+const STATIC_SEL = "header.top h1, header.top > div > p, .note, .tabs .tl, section h2, section h3, section .help, section label, section .hubnote, #printHint";
+const tkey = el => "t:"+el.tagName.toLowerCase()+":"+slug(el.textContent).slice(0,60);
+document.querySelectorAll(STATIC_SEL).forEach(el=>{
+  if(el.closest("#builder,#stuPane,#goalList,#actList,#sheetGoals,#ng-acts,#editBar")) return;
+  if(el.id==="hubStatus" || el.id==="formTitle" || el.id==="printHint") return;
+  if(el.querySelector("input,select,textarea,button")) return;
+  const k = tkey(el); el.dataset.e = k;
+  if(EDITS.text[k]!=null) el.textContent = EDITS.text[k];
+});
+
+function commit(key, val){
+  const [type, id, field, idx] = key.split(":");
+  if(type==="t"){ EDITS.text[key] = val; saveEdits(); return; }
+  if(type==="g"){
+    const g = goalById(id); if(!g) return;
+    const e = (EDITS.g[id] ||= {});
+    if(field==="obj"){
+      const arr = g.obj.slice();
+      if(val) arr[+idx] = val; else arr.splice(+idx,1);
+      e.obj = arr; saveEdits();
+      if(!val) renderBuilder();
+    } else {
+      if(!val) return renderBuilder();
+      e[field] = val; saveEdits();
+      if(field==="title"){
+        document.querySelectorAll(`[data-e="g:${CSS.escape(id)}:title"]`).forEach(x=>{ if(x!==document.activeElement) x.textContent = val; });
+      }
+    }
+    return;
+  }
+  if(type==="a"){
+    const a = ACT[id]; if(!a) return;
+    const e = (EDITS.a[id] ||= {});
+    if(field==="steps"){ const arr=a.steps.slice(); if(val) arr[+idx]=val; else arr.splice(+idx,1); e.steps=arr; }
+    else { if(!val) return; e[field] = val; }
+    saveEdits(); applyActEdits();
+    document.querySelectorAll(`[data-e="${CSS.escape(key)}"]`).forEach(x=>{ if(x!==document.activeElement) x.textContent = val; });
+  }
+}
+
+function decorate(){
+  document.querySelectorAll("[data-e]").forEach(el=>{
+    const want = EDITMODE ? "plaintext-only" : "false";
+    if(el.getAttribute("contenteditable")!==want) el.setAttribute("contenteditable", want);
+    if(EDITMODE) el.setAttribute("spellcheck","true");
+  });
+}
+let decoQueued = false;
+new MutationObserver(()=>{ if(decoQueued) return; decoQueued = true; queueMicrotask(()=>{ decoQueued=false; decorate(); }); })
+  .observe(document.body, {childList:true, subtree:true});
+
+document.addEventListener("focusin", e=>{ const el=e.target.closest && e.target.closest("[data-e]"); if(el && EDITMODE) el._before = el.innerText.trim(); });
+document.addEventListener("focusout", e=>{
+  const el = e.target.closest && e.target.closest("[data-e]"); if(!el || !EDITMODE) return;
+  const val = el.innerText.replace(/\s+/g," ").trim();
+  if(val !== el._before) commit(el.dataset.e, val);
+});
+document.addEventListener("keydown", e=>{
+  const el = e.target.closest && e.target.closest("[data-e]"); if(!el || !EDITMODE) return;
+  if(e.key==="Enter"){ e.preventDefault(); el.blur(); }
+  if(e.key==="Escape"){ e.preventDefault(); el.innerText = el._before ?? el.innerText; el.blur(); }
+  if(e.key===" " ) e.stopPropagation();
+});
+// keep clicks on editable text inside labels/summaries from toggling checkboxes or opening things
+document.addEventListener("click", e=>{
+  if(!EDITMODE) return;
+  const el = e.target.closest("[data-e]");
+  if(el && el.closest("label,summary")) e.preventDefault();
+}, true);
+document.addEventListener("paste", e=>{
+  const el = e.target.closest && e.target.closest("[data-e]"); if(!el || !EDITMODE) return;
+  e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData("text/plain").replace(/\s+/g," ");
+  document.execCommand("insertText", false, t);
+});
+
+/* drag to reorder (works with mouse and touch) */
+function sortable(list, sel, done){
+  list.querySelectorAll(":scope "+sel+" .eh-grip").forEach(gp=>{
+    gp.onpointerdown = e=>{
+      e.preventDefault(); e.stopPropagation();
+      const it = gp.closest(sel); it.classList.add("dragging"); gp.setPointerCapture(e.pointerId);
+      const move = ev=>{
+        const y = ev.clientY, lr = list.getBoundingClientRect();
+        if(list.scrollHeight>list.clientHeight){ if(y<lr.top+30) list.scrollTop-=12; else if(y>lr.bottom-30) list.scrollTop+=12; }
+        const sibs = [...list.querySelectorAll(":scope > "+sel)].filter(x=>x!==it);
+        const before = sibs.find(s=>{const r=s.getBoundingClientRect(); return y < r.top + r.height/2;});
+        if(before){ if(it.nextElementSibling!==before) list.insertBefore(it, before); }
+        else if(sibs.length) sibs[sibs.length-1].after(it);
+      };
+      const up = ()=>{
+        gp.removeEventListener("pointermove", move); gp.removeEventListener("pointerup", up); gp.removeEventListener("pointercancel", up);
+        it.classList.remove("dragging"); done([...list.querySelectorAll(":scope > "+sel)]);
+      };
+      gp.addEventListener("pointermove", move); gp.addEventListener("pointerup", up); gp.addEventListener("pointercancel", up);
+    };
+  });
+}
+
+/* goal list: hide/show and reorder */
+$("#goalList").addEventListener("click", e=>{
+  const x = e.target.closest("[data-hide]"); if(!x) return;
+  e.stopPropagation(); const id = x.dataset.hide;
+  EDITS.hidden = EDITS.hidden.includes(id) ? EDITS.hidden.filter(h=>h!==id) : [...EDITS.hidden, id];
+  saveEdits(); renderList();
+}, true);
+const _renderList = renderList;
+renderList = function(){
+  _renderList();
+  if(!EDITMODE) return;
+  sortable($("#goalList"), ".item", items=>{
+    const vis = items.map(i=>i.dataset.id);
+    const full = allGoals().map(g=>g.id);
+    const slots = full.map((id,i)=>vis.includes(id)?i:-1).filter(i=>i>=0);
+    slots.forEach((slot,k)=>{ full[slot] = vis[k]; });
+    EDITS.order = full; saveEdits();
+  });
+};
+
+/* builder: objectives, activity hide, undo */
+function bindBuilderEdits(g){
+  const b = $("#builder");
+  b.addEventListener("click", e=>{
+    const ah = e.target.closest("[data-ahide]");
+    if(ah){ e.preventDefault(); e.stopPropagation(); toggleActHide(ah.dataset.ahide); renderBuilder(); return; }
+    const rm = e.target.closest("[data-orm]");
+    if(rm){ const arr=g.obj.slice(); arr.splice(+rm.dataset.orm,1); (EDITS.g[g.id] ||= {}).obj=arr; saveEdits(); renderBuilder(); }
+  });
+  const add = $("#addObj");
+  if(add) add.onclick = ()=>{
+    const arr = g.obj.slice(); arr.push("New objective"); (EDITS.g[g.id] ||= {}).obj = arr; saveEdits(); renderBuilder();
+    const last = [...document.querySelectorAll("#objs [data-e]")].pop();
+    if(last){ last.focus(); const r=document.createRange(); r.selectNodeContents(last); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+  };
+  const undo = $("#undoGoalEdits");
+  if(undo) undo.onclick = ()=>{ delete EDITS.g[g.id]; saveEdits(); renderBuilder(); renderList(); };
+  if(EDITMODE) sortable($("#objs"), "li", items=>{
+    const order = items.map(li=>+li.dataset.oi); const src = g.obj.slice();
+    (EDITS.g[g.id] ||= {}).obj = order.map(i=>src[i]); saveEdits(); renderBuilder();
+  });
+}
+function toggleActHide(id){
+  EDITS.ahide = EDITS.ahide.includes(id) ? EDITS.ahide.filter(h=>h!==id) : [...EDITS.ahide, id];
+  saveEdits();
+}
+$("#actList").addEventListener("click", e=>{
+  const ah = e.target.closest("[data-ahide]"); if(!ah) return;
+  e.stopPropagation(); toggleActHide(ah.dataset.ahide); renderActs();
+}, true);
+
+/* turning edit mode on and off */
+function setEditMode(on){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  EDITMODE = on;
+  document.body.classList.toggle("editing", on);
+  $("#editToggle").setAttribute("aria-pressed", on);
+  $("#editToggle").textContent = on ? "Editing" : "Edit";
+  $("#editBar").hidden = !on;
+  renderList(); renderBuilder(); renderActs(); decorate();
+}
+$("#editToggle").onclick = ()=>setEditMode(!EDITMODE);
+$("#editDone").onclick = ()=>setEditMode(false);
+$("#barShrink").onclick = ()=>{ const bar=$("#editBar"); bar.classList.toggle("small"); $("#barShrink").textContent = bar.classList.contains("small") ? "+" : "–"; };
+let resetArmed = false;
+$("#resetAllEdits").onclick = e=>{
+  if(!resetArmed){ resetArmed=true; e.target.textContent="Tap again to undo everything"; setTimeout(()=>{resetArmed=false; e.target.textContent="Undo all edits";},3000); return; }
+  EDITS = {g:{}, a:{}, order:[], hidden:[], ahide:[], text:{}}; saveEdits(); location.reload();
+};
+// drag the edit box
+(()=>{
+  const bar=$("#editBar"), gp=bar.querySelector(".bar-grip");
+  gp.onpointerdown = e=>{
+    e.preventDefault(); gp.setPointerCapture(e.pointerId);
+    const r = bar.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+    const move = ev=>{ bar.style.transform="none"; bar.style.left=Math.max(4,Math.min(innerWidth-r.width-4, ev.clientX-dx))+"px"; bar.style.top=Math.max(4,Math.min(innerHeight-r.height-4, ev.clientY-dy))+"px"; bar.style.bottom="auto"; };
+    const up = ()=>{ gp.removeEventListener("pointermove",move); gp.removeEventListener("pointerup",up); };
+    gp.addEventListener("pointermove",move); gp.addEventListener("pointerup",up);
+  };
+})();
+// keyboard: Enter/Space opens a goal from the list
+$("#goalList").addEventListener("keydown", e=>{
+  if(e.target.closest("[data-e]")) return;
+  const it = e.target.closest(".item"); if(it && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); it.click(); }
+});
 
 renderAllBank(); renderActs(); renderSheet();
 </script>
