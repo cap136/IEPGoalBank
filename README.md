@@ -26,3 +26,9 @@ The **Admin** button then shows next to Edit:
 
 In **Edit** mode you can also tap any heading or label to change it, hide any box with ×, add activities and steps, change an activity's area, and link or unlink activities on any goal.
 Use `?admin=off` to turn admin off on a device.
+
+## Edit page (move, resize, add pictures and notes)
+
+On admin devices, **Edit page** in the tab bar turns on the page editor (the same one as Staff Training and SchoolHub).
+Tap anything to pick it, tap again to type, drag to move, corner dots resize, the handle turns it. The Tools box has text, sticky notes, pen, marker, boxes, shapes, cover up, pictures and frames, snap and grid, undo and redo.
+Each tab is its own page. Edits save as you go and publish with your other site settings when GitHub is connected in the Admin box (pictures go to `settings/pics/`).

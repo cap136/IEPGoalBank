@@ -9,7 +9,8 @@
 <body>
 <title>IEP Goal Bank</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&family=Lilita+One&family=Patrick+Hand&family=Nunito:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="editor.css">
 <style>
 /* Layout: two-pane workbench. Left: searchable goal bank. Right: goal builder that fills in a SMART goal and links activities. A third view, the student's goal sheet, is what gets copied or printed. */
 :root{
@@ -274,12 +275,13 @@ select.mini{padding:1px 4px}
       <button role="tab" id="tab-acts" aria-selected="false" data-view="acts"><span class="tl">Activities</span></button>
       <button role="tab" id="tab-add" aria-selected="false" data-view="add"><span class="tl">Add goals</span></button>
       <button role="tab" id="tab-sheet" aria-selected="false" data-view="sheet"><span class="tl">Goal sheet</span><span class="count" id="sheetCount">0</span></button>
-      <button type="button" class="edit-toggle" id="editToggle" aria-pressed="false">Edit</button>
+      <button type="button" class="edit-toggle" id="editToggle" aria-pressed="false">Edit goals</button>
       <button type="button" class="edit-toggle" id="adminToggle" hidden>Admin</button>
     </div>
   </header>
   <p class="note">Goals marked "Your ABLLS-R goal bank" and "Your ABLLS-R domain starters" come from your own Drive files. Goals marked "Generic by ABLLS-R level" were written for this draft from your level cutoffs and Ohio standard links, and "Starter examples" were also written for this draft. Both need your review. Use placeholders or initials while testing, and keep real student records in your district's IEP system.</p>
 
+  <div id="view">
   <!-- BANK -->
   <section id="view-bank">
     <div class="bank">
@@ -387,6 +389,7 @@ select.mini{padding:1px 4px}
       <p class="noprint" id="printHint" style="color:var(--muted);font-size:.85rem;margin:10px 0 0"></p>
     </div>
   </section>
+  </div>
 </div>
 
 
@@ -1326,10 +1329,15 @@ function copyText(text, sel){
     let ok=false; try{ok=document.execCommand("copy")}catch(e){} ta.remove(); flash(sel, ok?"Copied":"Copy blocked here. Select the text and copy it by hand.");
   }
 }
+let CURVIEW = "bank";
+window.IGB_PAGE = ()=>CURVIEW;
 function show(view){
-  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===view));
+  CURVIEW = view;
+  document.querySelectorAll(".tabs button[data-view]").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===view));
   ["bank","scores","acts","add","sheet"].forEach(v=>$("#view-"+v).hidden = v!==view);
+  if(window.PageEditor){ window.dispatchEvent(new Event("hashchange")); window.PageEditor.apply(); }
 }
+function redraw(){ renderAllBank(); renderActs(); renderSheet(); }
 document.querySelector(".tabs").onclick = e=>{const b=e.target.closest("button[data-view]"); if(b) show(b.dataset.view);};
 function renderAllBank(){
   renderChips($("#domainChips"), state.domain, d=>{state.domain=d; renderAllBank();});
@@ -1759,7 +1767,7 @@ function setEditMode(on){
   EDITMODE = on;
   document.body.classList.toggle("editing", on);
   $("#editToggle").setAttribute("aria-pressed", on);
-  $("#editToggle").textContent = on ? "Editing" : "Edit";
+  $("#editToggle").textContent = on ? "Editing goals" : "Edit goals";
   $("#editBar").hidden = !on;
   renderList(); renderBuilder(); renderActs(); decorate();
 }
@@ -1967,8 +1975,25 @@ function gh(){
 function siteData(){
   const custom = {...(PUB.custom||{}), ...localCustom()};
   Object.keys(custom).forEach(k=>{ if(!custom[k]) delete custom[k]; });
-  return {...JSON.parse(JSON.stringify(EDITS)), custom, _at: new Date().toISOString()};
+  const out = {...JSON.parse(JSON.stringify(EDITS)), custom, _at: new Date().toISOString()};
+  if(window.PageEditor){ out.pe = JSON.parse(JSON.stringify(window.PageEditor.data())); out.pics = picsUsed(out.pe); }
+  return out;
 }
+/* page editor pictures: uploaded once each to settings/pics/, listed in site.js */
+function picIds(pe){ const ids = new Set(); for(const k in (pe&&pe.pages)||{}) for(const it of (pe.pages[k].items||[])) if(it.img) ids.add(it.img); return [...ids]; }
+function picsUsed(pe){ const up = {...((window.IGB_SITE||{}).pics||{}), ...(rawGet("igb:picsUp")||{})}, o = {}; picIds(pe).forEach(id=>{ if(up[id]) o[id] = up[id]; }); return o; }
+async function uploadPics(g, H){
+  if(!window.PageEditor) return;
+  const up = {...((window.IGB_SITE||{}).pics||{}), ...(rawGet("igb:picsUp")||{})};
+  for(const id of picIds(window.PageEditor.data())){
+    if(up[id]) continue;
+    const d = window.PageEditor.img(id); if(!d || !/^data:image\/(\w+);base64,/.test(d)) continue;
+    const ext = RegExp.$1==="jpeg" ? "jpg" : RegExp.$1, file = id+"."+ext;
+    const r = await fetch("https://api.github.com/repos/"+g.repo+"/contents/settings/pics/"+file, {method:"PUT", headers:H, body:JSON.stringify({message:"Admin: page picture", content:d.split(",")[1]})});
+    if(r.ok || r.status===422){ up[id] = file; localStorage.setItem("igb:picsUp", JSON.stringify(up)); }
+  }
+}
+window.IGB_PE_SAVED = ()=>{ if(ADMIN && gh().on && gh().auto){ publishSoon(); return "Saving to every device..."; } return "Saved"; };
 function siteFile(){ return "/* IEP Goal Bank: your site settings. Made by the Admin box; you don't need to edit this by hand. */\nwindow.IGB_SITE = " + JSON.stringify(siteData(), null, 1) + ";\n"; }
 let pubTimer = null, pubBusy = false, pubAgain = false;
 function adStatus(t){ const s=$("#adStatus"); if(s) s.textContent = t; }
@@ -1985,6 +2010,7 @@ async function publish(){
   const url = "https://api.github.com/repos/"+g.repo+"/contents/settings/site.js";
   const H = {"Accept":"application/vnd.github+json","Authorization":"Bearer "+g.tok};
   try{
+    await uploadPics(g, H);
     let sha; const cur = await fetch(url+"?t="+Date.now(), {headers:H}); if(cur.ok) sha = (await cur.json()).sha;
     const body = {message:"Admin: update site settings", content: btoa(unescape(encodeURIComponent(siteFile()))), ...(sha?{sha}:{})};
     const r = await fetch(url, {method:"PUT", headers:H, body:JSON.stringify(body)});
@@ -2151,6 +2177,7 @@ applyLook(); applyTabs();
 
 renderAllBank(); renderActs(); renderSheet(); applyLayout();
 </script>
+<script src="editor.js"></script>
 
 </body>
 </html>
