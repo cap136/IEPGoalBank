@@ -202,6 +202,55 @@ body.editing [data-e]{outline:1px dashed color-mix(in srgb,var(--accent) 55%,tra
 body.editing [data-e]:focus{outline:2px solid var(--accent);background:var(--surface);color:var(--ink)}
 body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
 .is-hidden{opacity:.45}
+/* ---- friendlier look ---- */
+html{scroll-behavior:smooth}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps li{min-width:0}
+.steps li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);padding:10px 12px;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.steps li button:hover{border-color:var(--accent)}
+.steps .num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted);font-family:var(--font-display);font-weight:700}
+.steps .st{display:flex;flex-direction:column;min-width:0}
+.steps .st strong{font-family:var(--font-display);font-weight:600}
+.steps .sub{font-size:.8rem;color:var(--muted)}
+.steps li.now button{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.steps li.now .num{background:var(--accent);color:var(--accent-ink)}
+.steps li.done .num{background:var(--accent-soft);color:var(--accent)}
+.steps li.done .num::before{content:"✓"}.steps li.done .num{font-size:0}.steps li.done .num::before{font-size:1rem}
+.note.clamp{padding-bottom:0;border-bottom:10px solid var(--hl);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note-tools{display:flex;gap:14px;margin:4px 2px 0}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.pillbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.pillbtn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.filterbar{align-items:center;gap:12px;margin:0 0 10px}
+.countline{color:var(--muted);font-size:.85rem}
+.item{transition:border-color .15s,box-shadow .15s,transform .15s}
+.item:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line));box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.item[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.chip{transition:border-color .15s,background .15s}.chip:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.backlist{display:none}
+#sheetCount.bump{animation:bump .5s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.bigempty{text-align:center;padding:30px 16px;border:2px dashed var(--line);border-radius:14px}
+.bigempty p{margin:0 0 8px}
+@media (max-width:860px){
+  .backlist{display:inline-flex;margin:0 0 10px}
+  header.top{padding-block:14px 10px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:16px}
+  .tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;min-height:40px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-inline:-2px}
+  .chip{flex:0 0 auto;min-height:38px;padding:6px 14px}
+  .steps{gap:6px}
+  .steps .sub{display:none}
+  .steps li button{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 4px}
+  .steps .num{flex:0 0 26px;width:26px;height:26px}
+  .steps .st strong{font-size:.8rem;line-height:1.2}
+  .item{padding-block:12px}
+  .filters{grid-template-columns:1fr}
+}
+@media print{.steps,.note-tools,.filterbar,.backlist{display:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#sheetCount.bump{animation:none}}
 .namebox{margin:18px 0 10px;padding:12px 14px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface)}
 .namebox .nm-on{font-weight:700;display:flex;gap:8px;align-items:center;cursor:pointer}
 .namebox .row{margin-top:8px;align-items:center}
@@ -279,7 +328,13 @@ select.mini{padding:1px 4px}
       <button type="button" class="edit-toggle" id="adminToggle" hidden>Admin</button>
     </div>
   </header>
+  <ol class="steps" id="steps" aria-label="How it works">
+    <li data-step="1"><button type="button" data-go="1"><span class="num">1</span><span class="st"><strong>Pick a goal</strong><span class="sub">Search or tap an area</span></span></button></li>
+    <li data-step="2"><button type="button" data-go="2"><span class="num">2</span><span class="st"><strong>Fill in the blanks</strong><span class="sub">Timeframe, prompts, criteria</span></span></button></li>
+    <li data-step="3"><button type="button" data-go="3"><span class="num">3</span><span class="st"><strong>Add to the goal sheet</strong><span class="sub">Copy or print when ready</span></span></button></li>
+  </ol>
   <p class="note">Goals marked "Your ABLLS-R goal bank" and "Your ABLLS-R domain starters" come from your own Drive files. Goals marked "Generic by ABLLS-R level" were written for this draft from your level cutoffs and Ohio standard links, and "Starter examples" were also written for this draft. Both need your review. Use placeholders or initials while testing, and keep real student records in your district's IEP system.</p>
+  <div class="note-tools" id="noteTools"><button type="button" class="linkbtn" id="noteMore">Read more</button><button type="button" class="linkbtn" id="noteHide">Hide this note</button></div>
 
   <div id="view">
   <!-- BANK -->
@@ -288,7 +343,8 @@ select.mini{padding:1px 4px}
       <div>
         <div class="search"><input id="q" type="search" placeholder="Search goals, skills or activities (e.g. sight words, coins, transitions)" aria-label="Search goals"></div>
         <div class="chips" id="domainChips"></div>
-        <div class="filters">
+        <div class="row filterbar"><button type="button" class="pillbtn" id="moreFilters" aria-expanded="false">More filters</button><span class="countline" id="goalCount"></span><button type="button" class="linkbtn" id="clearFilters" hidden>Clear filters</button></div>
+        <div class="filters" id="filterBox" hidden>
           <div class="field"><label for="abFilter">ABLLS-R area</label><select id="abFilter"><option value="">Any area</option></select></div>
           <div class="field"><label for="srcFilter">Source</label><select id="srcFilter"><option value="">All sources</option></select></div>
           <div class="field wide"><label for="modeFilter">Response type</label><select id="modeFilter"><option value="">Any response type</option></select></div>
@@ -1196,6 +1252,9 @@ function renderBuilder(){
     state.sheet.push({stu:v.student||"", std:g.std||"", gid:g.id, d:g.d, ab:g.ab||"", code:v.ablls||g.refs||"", title:g.title, text:fill(g.t,v,false), baseline:v.baseline, obj:state.objOverride[g.id]?state.objOverride[g.id].slice():g.obj.map(o=>fill(o,v,false)), acts:state.chosen[g.id].slice(), plan:planText(g)});
     store.set("sheet", state.sheet); renderSheet();
     flash("#toast","Added to goal sheet");
+    const t = $("#toast"); t.innerHTML = `Added. <button type="button" class="linkbtn" data-gosheet>Open goal sheet</button>`;
+    const c = $("#sheetCount"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+    if(typeof drawSteps==="function") drawSteps();
   };
   $("#copyGoal").onclick = ()=>{ const v = valuesFor(g); copyText(nameOut(fill(g.t, v, false), {stu:v.student}), "#toast"); };
   $("#resetGoal").onclick = ()=>{delete state.values[g.id]; delete state.chosen[g.id]; delete state.adapt[g.id]; delete state.objOverride[g.id]; renderBuilder();};
@@ -1300,7 +1359,7 @@ function renderSheet(){
       ${s.acts.length?`<h4>Activities</h4><ul>${s.acts.map(id=>`<li><strong>${esc(ACT[id].title)}</strong>. ${esc(ACT[id].mat)}.</li>`).join("")}</ul>`:""}
       <h4>Progress data</h4>
       <div class="tw"><table class="datatable"><tr><th>Date</th>${Array.from({length:8},()=>"<th></th>").join("")}</tr><tr><td>Score</td>${Array.from({length:8},()=>"<td></td>").join("")}</tr></table></div>
-    </div>`).join("") : `<p class="empty">No goals yet. Open the Goal bank, fill one in, and choose "Add to goal sheet".</p>`;
+    </div>`).join("") : `<div class="empty bigempty"><p><strong>Your goal sheet is empty.</strong></p><p>Pick a goal in the Goal bank, fill in the blanks, then tap "Add to goal sheet". It will show up here, ready to copy or print.</p><button class="btn primary" type="button" data-gobank>Go to the Goal bank</button></div><p hidden class="empty">No goals yet. Open the Goal bank, fill one in, and choose "Add to goal sheet".</p>`;
 }
 ["student","grade","teacher","dates"].forEach(k=>$("#sh-"+k).addEventListener("input",e=>{state.head[k]=e.target.value; store.set("head",state.head);}));
 $("#sheetGoals").onclick = e=>{const b=e.target.closest("[data-rm]"); if(!b) return; state.sheet.splice(+b.dataset.rm,1); store.set("sheet",state.sheet); renderSheet();};
@@ -1860,7 +1919,7 @@ function applyTabs(){
 }
 
 /* ---------- hide any box on the page ---------- */
-const BLOCK_SEL = ".note, .hubnote, .search, .chips, .filters .field, .panel, .sheet-head .field, #builder > .sec, #builder > .fields > .field, #builder > .std, #builder > p.help, #builder > .eyebrow, #addStu, #pasteForm";
+const BLOCK_SEL = ".steps, .note, .hubnote, .search, .chips, .filters .field, .panel, .sheet-head .field, #builder > .sec, #builder > .fields > .field, #builder > .std, #builder > p.help, #builder > .eyebrow, #addStu, #pasteForm";
 function blkKey(el){
   if(el.dataset.blk) return el.dataset.blk;
   const sec = (el.closest("section")||{}).id || "page";
@@ -2182,6 +2241,59 @@ $("#adShrink").onclick = ()=>{ const b=$("#adminBox"); b.classList.toggle("small
 /* keep the word list fresh while the box is open */
 new MutationObserver(()=>{ if(!$("#adminBox").hidden && !$("#adminBox").contains(document.activeElement)){ clearTimeout(drawWords._t); drawWords._t = setTimeout(drawWords, 600); } }).observe($(".wrap"), {childList:true, subtree:true});
 applyLook(); applyTabs();
+
+/* ---- friendlier look: steps guide, short note, filter toggle, counts, phone back button ---- */
+let userPicked = false, userTyped = false;
+function drawSteps(){
+  const done = [userPicked, userTyped, state.sheet.length>0];
+  const now = !userPicked ? 1 : !userTyped ? 2 : 3;
+  document.querySelectorAll("#steps li").forEach((li,i)=>{ li.classList.toggle("done", done[i] && i+1!==now); li.classList.toggle("now", i+1===now); });
+}
+$("#steps").addEventListener("click", e=>{
+  const b = e.target.closest("[data-go]"); if(!b) return;
+  const n = b.dataset.go;
+  if(n==="1"){ show("bank"); $("#q").focus({preventScroll:true}); $("#q").scrollIntoView({block:"center"}); }
+  if(n==="2"){ show("bank"); $("#builder").scrollIntoView({block:"start"}); const f = $("#builder input"); if(f) f.focus({preventScroll:true}); }
+  if(n==="3"){ show("sheet"); }
+});
+$("#goalList").addEventListener("click", e=>{ if(e.target.closest(".item") && !EDITMODE){ userPicked = true; drawSteps(); } });
+$("#builder").addEventListener("input", e=>{ if(e.target.matches("[data-k]")){ userPicked = true; userTyped = true; drawSteps(); } });
+document.addEventListener("click", e=>{
+  if(e.target.closest("[data-gosheet]")){ show("sheet"); window.scrollTo({top:0}); }
+  if(e.target.closest("[data-gobank]")){ show("bank"); window.scrollTo({top:0}); }
+  if(e.target.closest("[data-backlist]")){ const cur = document.querySelector(`#goalList .item[aria-current="true"]`); (cur||$("#goalList")).scrollIntoView({block:"center"}); }
+});
+/* the note: two lines with Read more, or hidden */
+(()=>{
+  const note = document.querySelector("p.note"), more = $("#noteMore"), hide = $("#noteHide");
+  if(!note) return;
+  const hidden = store.get("noteHidden", false);
+  if(hidden){ note.classList.add("blk-off"); $("#noteTools").hidden = true; return; }
+  note.classList.add("clamp");
+  more.onclick = ()=>{ const open = note.classList.toggle("clamp"); more.textContent = open ? "Read more" : "Show less"; };
+  hide.onclick = ()=>{ store.set("noteHidden", true); note.classList.add("blk-off"); $("#noteTools").hidden = true; };
+})();
+/* filters behind a toggle, with a count and Clear */
+function activeFilters(){ return ["ab","src","mode","lvl"].filter(k=>state[k]).length; }
+function drawFilterBar(){
+  const n = activeFilters(), open = !$("#filterBox").hidden;
+  $("#moreFilters").textContent = (open ? "Fewer filters" : "More filters") + (n ? ` (${n})` : "");
+  $("#moreFilters").setAttribute("aria-expanded", open);
+  const shown = $("#goalList").querySelectorAll(".item").length;
+  $("#goalCount").textContent = shown===1 ? "1 goal" : shown+" goals";
+  $("#clearFilters").hidden = !(n || state.q || state.domain!=="all");
+}
+$("#moreFilters").onclick = ()=>{ const box=$("#filterBox"); box.hidden = !box.hidden; store.set("filtersOpen", !box.hidden); drawFilterBar(); };
+if(store.get("filtersOpen", false)) $("#filterBox").hidden = false;
+$("#clearFilters").onclick = ()=>{ state.q=""; state.ab=state.src=state.mode=state.lvl=""; state.domain="all"; ["#abFilter","#srcFilter","#modeFilter","#lvlFilter"].forEach(s=>$(s).value=""); renderAllBank(); };
+const _renderListF = renderList;
+renderList = function(){ _renderListF(); drawFilterBar(); };
+/* phone: a button at the top of the goal builder that goes back to the list */
+const _renderBuilderF = renderBuilder;
+renderBuilder = function(){ _renderBuilderF(); const b=$("#builder"); if(!b.querySelector(".backlist")) b.insertAdjacentHTML("afterbegin", `<button type="button" class="pillbtn backlist" data-backlist>Back to the goal list</button>`); };
+const _renderSheetF = renderSheet;
+renderSheet = function(){ _renderSheetF(); if(typeof drawSteps==="function") drawSteps(); };
+drawSteps();
 
 renderAllBank(); renderActs(); renderSheet(); applyLayout();
 </script>
