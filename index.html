@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><script src="scope.js"></script>
 <script src="swap.js"></script>
+<script>document.write('<script src="settings/site.js?v='+Math.floor(Date.now()/60000)+'" onerror="this.remove()"><\/script>');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 </head>
 <body>
@@ -200,6 +201,48 @@ body.editing [data-e]{outline:1px dashed color-mix(in srgb,var(--accent) 55%,tra
 body.editing [data-e]:focus{outline:2px solid var(--accent);background:var(--surface);color:var(--ink)}
 body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
 .is-hidden{opacity:.45}
+/* ---- admin ---- */
+.brand{display:flex;align-items:center;gap:14px}
+#siteLogo{max-height:64px;max-width:160px;border-radius:8px;object-fit:contain}
+.blk-off{display:none!important}
+body.editing [data-blk]{position:relative}
+body.editing .blkwrap > .note, body.editing .blkwrap > .hubnote{padding-right:40px}
+body.editing .blk-x{position:absolute;top:4px;right:4px}
+body.editing [data-w]{outline:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:3px;cursor:text}
+body.editing [data-w]:focus{outline:2px solid var(--accent);background:var(--surface);color:var(--ink)}
+.mini{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:2px 8px;font:inherit;font-size:.75rem;cursor:pointer}
+.mini:hover{color:var(--ink);border-color:var(--ink)}
+select.mini{padding:1px 4px}
+.addcard{border-style:dashed;border-top:2px dashed var(--accent);color:var(--accent);font:inherit;font-weight:700;cursor:pointer;min-height:90px}
+.eh-link select{width:100%;padding:7px 10px;border:1px dashed var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;margin-bottom:8px}
+:root[data-theme="dark"]{--bg:#121816;--surface:#1a2320;--sunk:#222d29;--line:#33423d;--ink:#e4ece9;--muted:#9db0aa;--accent:#5cc2b3;--accent-ink:#0d1f1b;--accent-soft:#1f3a35;--hl:#4a3d12;--hl-ink:#ffe7a1;--warn:#f0a07c;--d-reading:#7fb4ec;--d-writing:#c0a0ec;--d-math:#eda577;--d-communication:#6fd2bf;--d-social:#ec8fb6;--d-behavior:#dcc26a;--d-selfcare:#93cc87;--d-executive:#a8b6d6;--d-readiness:#7cc8e3;--d-motor:#e8988a;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+#adminBox{position:fixed;right:16px;top:16px;z-index:1001;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.9rem}
+#adminBox[hidden]{display:none}
+#adminBox.small{max-height:none}#adminBox.small .ad-body{display:none}
+.ad-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ad-head .bar-grip{cursor:grab;touch-action:none;user-select:none;color:var(--muted);font-weight:700;letter-spacing:-2px;padding:2px 4px}
+.ad-head button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;min-width:30px;height:30px;font:inherit;cursor:pointer}
+.ad-status{flex:1;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-body{overflow:auto;padding:6px 12px 14px}
+.ad-body details{border-bottom:1px solid var(--line);padding:8px 0}
+.ad-body summary{font-family:var(--font-display);font-weight:600;cursor:pointer;padding:4px 0}
+.ad-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.ad-row > label{flex:0 0 110px;color:var(--muted);font-size:.82rem}
+.ad-row input[type=text],.ad-row input:not([type]),.ad-row select,.ad-row textarea,.ad-body input[type=search],.ad-body input[type=password]{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.ad-row input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+.ad-row input[type=range]{flex:1}
+.ad-list .ad-row{border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg)}
+.ad-list .ad-row .grip{cursor:grab;touch-action:none;color:var(--muted);font-weight:700;letter-spacing:-2px}
+.ad-note{color:var(--muted);font-size:.8rem;margin:4px 0}
+.ad-words{max-height:320px;overflow:auto}
+.ad-words .ad-row{display:block;border:0;padding:0;background:none;margin:8px 0}
+.ad-words .o{font-size:.75rem;color:var(--muted);display:block;margin-bottom:2px}
+.ad-words input{width:100%}
+.ad-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+.ad-btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media print{#adminBox,#adminToggle,.mini,.addcard,.eh-link{display:none!important}}
+
 .dragging{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:5}
 #editBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 10px 8px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.88rem}
 #editBar[hidden]{display:none}
@@ -213,10 +256,10 @@ body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
 
 <div class="wrap">
   <header class="top">
-    <div>
+    <div class="brand"><img id="siteLogo" alt="" hidden><div>
       <h1>IEP Goal Bank</h1>
       <p>Pick a goal, fill in the student's details, choose matching activities, and build a printable goal sheet.</p>
-    </div>
+    </div></div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-bank" aria-selected="true" data-view="bank"><span class="tl">Goal bank</span></button>
       <button role="tab" id="tab-scores" aria-selected="false" data-view="scores"><span class="tl">Student scores</span></button>
@@ -224,6 +267,7 @@ body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
       <button role="tab" id="tab-add" aria-selected="false" data-view="add"><span class="tl">Add goals</span></button>
       <button role="tab" id="tab-sheet" aria-selected="false" data-view="sheet"><span class="tl">Goal sheet</span><span class="count" id="sheetCount">0</span></button>
       <button type="button" class="edit-toggle" id="editToggle" aria-pressed="false">Edit</button>
+      <button type="button" class="edit-toggle" id="adminToggle" hidden>Admin</button>
     </div>
   </header>
   <p class="note">Goals marked "Your ABLLS-R goal bank" and "Your ABLLS-R domain starters" come from your own Drive files. Goals marked "Generic by ABLLS-R level" were written for this draft from your level cutoffs and Ohio standard links, and "Starter examples" were also written for this draft. Both need your review. Use placeholders or initials while testing, and keep real student records in your district's IEP system.</p>
@@ -331,16 +375,35 @@ body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
 </div>
 
 
+<div id="adminBox" hidden role="dialog" aria-label="Admin">
+  <div class="ad-head"><span class="bar-grip" id="adGrip" title="Drag to move this box">⋮⋮</span><strong>Admin</strong><span class="ad-status" id="adStatus"></span><button type="button" id="adShrink" title="Shrink">–</button><button type="button" id="adClose" title="Close">×</button></div>
+  <div class="ad-body" id="adBody"></div>
+</div>
+
 <div id="editBar" hidden role="region" aria-label="Edit mode">
   <span class="bar-grip" title="Drag to move this box">⋮⋮</span>
   <span class="bar-text">Tap any text to change it. Drag ⋮⋮ to move. × hides. Changes save when you tap off.</span>
-  <span class="bar-more"><button type="button" id="resetAllEdits">Undo all edits</button></span>
+  <span class="bar-more"><button type="button" id="resetAllEdits">Undo all edits</button> <button type="button" id="openAdmin" hidden>Admin</button></span>
   <button type="button" id="barShrink" title="Shrink">–</button>
   <button type="button" class="primary" id="editDone">Done</button>
 </div>
 <script>
 var EDITMODE = false, actEditsApplied = false;
-var EDITS = (()=>{ let v=null; try{ v=JSON.parse(localStorage.getItem("igb:edits")||"null"); }catch(e){} v = v||{}; return {g:v.g||{}, a:v.a||{}, order:v.order||[], hidden:v.hidden||[], ahide:v.ahide||[], text:v.text||{}}; })();
+/* Site settings: what the admin published (settings/site.js, same on every device), with this browser's own changes on top. */
+const PUB = (window.IGB_SITE && typeof window.IGB_SITE==="object") ? window.IGB_SITE : {};
+const OBJ_KEYS = ["g","a","text","words","ph","look","dom","src","fields","tabs"], ARR_KEYS = ["order","hidden","ahide","blocks","newActs","newDom"];
+function blankEdits(){ const o={}; OBJ_KEYS.forEach(k=>o[k]={}); ARR_KEYS.forEach(k=>o[k]=[]); return o; }
+function mergeEdits(pub, loc){
+  const o = blankEdits();
+  OBJ_KEYS.forEach(k=>{
+    const a=(pub&&pub[k])||{}, b=(loc&&loc[k])||{};
+    o[k] = {...a};
+    Object.keys(b).forEach(x=>{ o[k][x] = (b[x] && typeof b[x]==="object" && !Array.isArray(b[x]) && a[x] && typeof a[x]==="object") ? {...a[x], ...b[x]} : b[x]; });
+  });
+  ARR_KEYS.forEach(k=>{ o[k] = (loc && Array.isArray(loc[k]) && loc[k].length) ? loc[k].slice() : ((pub&&pub[k])||[]).slice(); });
+  return o;
+}
+var EDITS = (()=>{ let v=null; try{ v=JSON.parse(localStorage.getItem("igb:edits")||"null"); }catch(e){} return (v && v._full) ? mergeEdits({}, v) : mergeEdits(PUB, v||{}); })();
 const DOMAINS = {
   reading:{label:"Reading", c:"--d-reading"},
   writing:{label:"Writing & fine motor", c:"--d-writing"},
@@ -586,6 +649,21 @@ const ACT = Object.fromEntries(ACTS.map(a=>[a.id,a]));
 const ABLLS = {A:"Cooperation & reinforcer effectiveness",B:"Visual performance",C:"Receptive language",D:"Motor imitation",E:"Vocal imitation",F:"Requests",G:"Labeling",H:"Intraverbals",I:"Spontaneous vocalizations",J:"Syntax & grammar",K:"Play & leisure",L:"Social interaction",M:"Group instruction",N:"Classroom routines",P:"Generalized responding",Q:"Reading",R:"Math",S:"Writing",T:"Spelling",U:"Dressing",V:"Eating",W:"Grooming",X:"Toileting",Y:"Gross motor",Z:"Fine motor"};
 const SOURCES = {yours:"Your ABLLS-R goal bank (B & C)", starters:"Your ABLLS-R domain starters", levels:"Generic by ABLLS-R level + Ohio standards", bank:"Starter examples", ablls:"ABLLS-R based", previous:"Previous IEP goal", school:"School-written"};
 let CUSTOM = [];
+const DOMAINS_O = JSON.parse(JSON.stringify(DOMAINS)), SOURCES_O = {...SOURCES}, COMMON_O = COMMON.map(f=>({...f}));
+function applySiteData(){
+  const root = document.documentElement.style;
+  (EDITS.newDom||[]).forEach(d=>{ if(d && d.k && !DOMAINS[d.k]) DOMAINS[d.k] = {label:d.label||"New area", c:"--d-"+d.k, mine:true}; });
+  Object.keys(DOMAINS).forEach(k=>{
+    if(DOMAINS[k].mine && !(EDITS.newDom||[]).some(d=>d.k===k)){ delete DOMAINS[k]; return; }
+    const e = EDITS.dom[k] || {};
+    DOMAINS[k].label = e.label || (DOMAINS_O[k]?DOMAINS_O[k].label:DOMAINS[k].label);
+    if(e.color) root.setProperty("--d-"+k, e.color); else if(DOMAINS_O[k]) root.removeProperty("--d-"+k); else root.setProperty("--d-"+k, "#6b7280");
+  });
+  Object.keys(SOURCES_O).forEach(k=>{ SOURCES[k] = EDITS.src[k] || SOURCES_O[k]; });
+  COMMON.forEach((f,i)=>{ const o=COMMON_O[i], e=EDITS.fields[f.k]||{}; f.label = e.label||o.label; f.def = e.def!=null?e.def:o.def; f.ph = e.ph!=null?e.ph:o.ph; });
+  (EDITS.newActs||[]).forEach(a=>{ if(a && a.id && !ACT[a.id]){ const n={id:a.id, d:DOMAINS[a.d]?a.d:Object.keys(DOMAINS)[0], title:a.title||"New activity", kind:a.kind||"", mat:a.mat||"", steps:(a.steps||[]).slice(), mine:true, isNew:true}; ACTS.push(n); ACT[n.id]=n; } });
+}
+applySiteData();
 const allGoals = ()=>applyEdits([...CUSTOM, ...YOURS, ...BUILTIN]);
 /* ===== Caitlin's own work, loaded from her Drive =====
    Clusters: "IEP_Goal_Bank_ABLLS_Domains_B_C.docx" (annual goals + STOs) and the "Goal Clusters (B-C)" tab of
@@ -938,7 +1016,7 @@ let state = {
 };
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const color = d=>`var(${DOMAINS[d].c})`;
+const color = d=>`var(${(DOMAINS[d]||Object.values(DOMAINS)[0]).c})`;
 
 function fieldsFor(g){
   const used = g.t + " " + (g.obj||[]).join(" ");
@@ -1040,11 +1118,11 @@ function renderBuilder(){
       </div>
       <details class="howrun"><summary id="howSum"></summary><ol id="howList"></ol></details>
     </div>
-    <div class="sec"><h3>Matching activities</h3>${g.acts.length?"":`<p class="empty" style="padding:0">No activities linked yet. Edit this goal on the Add goals tab to link some.</p>`}
+    <div class="sec"><h3>Matching activities</h3>${EDITMODE?`<div class="row eh-link"><select id="linkAct" aria-label="Link an activity"><option value="">+ Link an activity to this goal</option>${ACTS.filter(a=>!g.acts.includes(a.id)).map(a=>`<option value="${a.id}">${esc(a.title)} (${esc((DOMAINS[a.d]||{}).label||"")})</option>`).join("")}</select></div>`:""}${g.acts.length?"":`<p class="empty" style="padding:0">No activities linked yet. Edit this goal on the Add goals tab to link some.</p>`}
       <div class="acts">${g.acts.map(id=>{const a=ACT[id];return `
         <label class="act${EDITS.ahide.includes(id)?" is-hidden":""}"><input type="checkbox" data-act="${id}" ${chosen.includes(id)?"checked":""}>
           <button type="button" class="eh-x" data-ahide="${id}" title="${EDITS.ahide.includes(id)?"Show this activity":"Hide this activity"}">${EDITS.ahide.includes(id)?"Show":"×"}</button>
-          <span><span class="t" data-e="a:${id}:title">${esc(a.title)}</span><br><span class="k" data-e="a:${id}:kind">${esc(a.kind)}</span></span>
+          <span><span class="t" data-e="a:${id}:title">${esc(a.title)}</span>${EDITMODE?` <button type="button" class="mini" data-unlink="${id}">Unlink</button>`:""}<br><span class="k" data-e="a:${id}:kind">${esc(a.kind)}</span></span>
           <details><summary>How to use</summary><div class="k">${a.mine&&!a.steps.length?"":"Materials: "}<span data-e="a:${id}:mat">${esc(a.mat)}</span></div>${a.steps.length?`<ul>${a.steps.map((s,si)=>`<li data-e="a:${id}:steps:${si}">${esc(s)}</li>`).join("")}</ul>`:""}</details>
         </label>`}).join("")}</div>
     </div>
@@ -1118,11 +1196,33 @@ function renderActs(){
   const list = ACTS.filter(a=>(EDITMODE||!EDITS.ahide.includes(a.id)) && (actDomain==="all"||a.d===actDomain) && (!actQ || (a.title+" "+a.kind+" "+a.mat+" "+a.steps.join(" ")).toLowerCase().includes(actQ.toLowerCase())));
   $("#actList").innerHTML = list.map(a=>{
     const used = allGoals().filter(g=>g.acts.includes(a.id));
-    return `<article class="card${EDITS.ahide.includes(a.id)?" is-hidden":""}" style="--c:${color(a.d)}"><button type="button" class="eh-x" data-ahide="${a.id}" title="${EDITS.ahide.includes(a.id)?"Show this activity":"Hide this activity"}">${EDITS.ahide.includes(a.id)?"Show":"×"}</button><div class="t" data-e="a:${a.id}:title">${esc(a.title)}</div><div class="k"><span data-e="a:${a.id}:kind">${esc(a.kind)}</span> · ${esc(DOMAINS[a.d].label)}</div>
+    return `<article class="card${EDITS.ahide.includes(a.id)?" is-hidden":""}" style="--c:${color(a.d)}"><button type="button" class="eh-x" data-ahide="${a.id}" title="${EDITS.ahide.includes(a.id)?"Show this activity":"Hide this activity"}">${EDITS.ahide.includes(a.id)?"Show":"×"}</button><div class="t" data-e="a:${a.id}:title">${esc(a.title)}</div><div class="k"><span data-e="a:${a.id}:kind">${esc(a.kind)}</span> · ${EDITMODE?`<select class="mini" data-adom="${a.id}" aria-label="Area">${Object.entries(DOMAINS).map(([k,d])=>`<option value="${k}" ${k===a.d?"selected":""}>${esc(d.label)}</option>`).join("")}</select>`:esc(DOMAINS[a.d].label)}</div>
       <div class="k" style="margin-top:6px">${a.mine&&!a.steps.length?"":"Materials: "}<span data-e="a:${a.id}:mat">${esc(a.mat)}</span></div>${a.steps.length?`<ul>${a.steps.map((s,si)=>`<li data-e="a:${a.id}:steps:${si}">${esc(s)}</li>`).join("")}</ul>`:""}
+      ${EDITMODE?`<div class="row" style="margin-top:6px"><button type="button" class="mini" data-astep="${a.id}">+ Step</button>${a.isNew?`<button type="button" class="mini" data-adel="${a.id}">Delete activity</button>`:""}</div>`:""}
       <div class="used">Supports: ${used.map(g=>`<a href="#" data-goto="${g.id}" style="color:var(--accent)">${esc(g.title)}</a>`).join(", ")}</div></article>`;
   }).join("") || `<p class="empty">No activities match.</p>`;
+  if(EDITMODE) $("#actList").insertAdjacentHTML("afterbegin", `<button type="button" class="card addcard" id="addAct">+ Add an activity</button>`);
 }
+$("#actList").addEventListener("change", e=>{
+  const s = e.target.closest("[data-adom]"); if(!s) return;
+  const a = ACT[s.dataset.adom]; (EDITS.a[a.id] ||= {}).d = s.value; saveEdits(); applyActEdits(); renderActs();
+});
+$("#actList").addEventListener("click", e=>{
+  if(!EDITMODE) return;
+  const add = e.target.closest("#addAct"), st = e.target.closest("[data-astep]"), del = e.target.closest("[data-adel]");
+  if(add){
+    const n = {id:"n_"+newId(), d: actDomain!=="all"?actDomain:Object.keys(DOMAINS)[0], title:"New activity", kind:"Activity", mat:"Materials", steps:["First step"]};
+    EDITS.newActs = [...(EDITS.newActs||[]), n]; saveEdits(); applySiteData(); applyActEdits(); renderActs();
+    decorate(); const t = document.querySelector(`[data-e="a:${n.id}:title"]`); if(t){ t.scrollIntoView({block:"center"}); t.focus(); selectAll(t); }
+  } else if(st){
+    const a = ACT[st.dataset.astep]; (EDITS.a[a.id] ||= {}).steps = [...a.steps, "New step"]; saveEdits(); applyActEdits(); renderActs();
+    decorate(); const li = [...document.querySelectorAll(`[data-e^="a:${a.id}:steps:"]`)].pop(); if(li){ li.focus(); selectAll(li); }
+  } else if(del){
+    const id = del.dataset.adel; EDITS.newActs = EDITS.newActs.filter(x=>x.id!==id); delete EDITS.a[id];
+    const i = ACTS.findIndex(x=>x.id===id); if(i>=0) ACTS.splice(i,1); delete ACT[id]; saveEdits(); renderActs(); renderBuilder();
+  }
+}, true);
+function selectAll(el){ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
 $("#qa").oninput = e=>{actQ=e.target.value; renderActs();};
 $("#actList").onclick = e=>{const a=e.target.closest("[data-goto]"); if(!a) return; e.preventDefault(); state.selected=a.dataset.goto; state.domain="all"; show("bank"); renderAllBank();};
 
@@ -1214,16 +1314,17 @@ function toGoal(id, b){
 }
 function setCustom(list){ CUSTOM = list.sort((a,b)=>b.at-a.at); renderList(); renderActs(); if(state.selected.startsWith("x_")) renderBuilder(); }
 function localCustom(){ return store.get("custom", {}); }
+function customList(c){ return Object.entries({...(PUB.custom||{}), ...(c||localCustom())}).filter(([k,v])=>v).map(([k,v])=>toGoal(k,v)); }
 async function saveGoal(id, body){
   if(db){ await db.collection("goals").doc(id).set(body); }
-  else { const c=localCustom(); c[id]=body; store.set("custom",c); setCustom(Object.entries(c).map(([k,v])=>toGoal(k,v))); }
+  else { const c=localCustom(); c[id]=body; store.set("custom",c); setCustom(customList(c)); if(typeof publishSoon==="function") publishSoon(); }
 }
 async function deleteGoal(id){
   if(db){ await db.collection("goals").doc(id).delete(); }
-  else { const c=localCustom(); delete c[id]; store.set("custom",c); setCustom(Object.entries(c).map(([k,v])=>toGoal(k,v))); }
+  else { const c=localCustom(); delete c[id]; if(PUB.custom && PUB.custom[id]){ c[id]=null; } store.set("custom",c); setCustom(customList(c)); if(typeof publishSoon==="function") publishSoon(); }
 }
 const newId = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-setCustom(Object.entries(localCustom()).map(([k,v])=>toGoal(k,v)));
+setCustom(customList());
 (async()=>{
   const cl = window.claude; let ns = null;
   try{ ns = cl && cl.use ? await cl.use("db") : null; }catch(e){ ns = null; }
@@ -1421,14 +1522,15 @@ $("#pasteForm").onsubmit=e=>{e.preventDefault(); const msg=importScores($("#past
 renderScores();
 
 /* ---- edit mode: tap text to change it, drag to reorder, × to hide; saves when you tap off ---- */
-function saveEdits(){ try{ localStorage.setItem("igb:edits", JSON.stringify(EDITS)); }catch(e){} }
+function saveEdits(){ const adm = typeof ADMIN!=="undefined" && ADMIN; try{ localStorage.setItem("igb:edits", JSON.stringify(adm?{...EDITS,_full:true}:EDITS)); }catch(e){} if(typeof publishSoon==="function") publishSoon(); }
 
 function applyActEdits(){
   ACTS.forEach(a=>{
-    a._o ||= {title:a.title, kind:a.kind, mat:a.mat, steps:(a.steps||[]).slice()};
+    a._o ||= {title:a.title, kind:a.kind, mat:a.mat, steps:(a.steps||[]).slice(), d:a.d};
     const e = EDITS.a[a.id] || {};
     a.title = e.title ?? a._o.title; a.kind = e.kind ?? a._o.kind; a.mat = e.mat ?? a._o.mat;
     a.steps = e.steps ? e.steps.slice() : a._o.steps.slice();
+    if(e.d && DOMAINS[e.d]) a.d = e.d; else { a._o.d ||= a.d; a.d = DOMAINS[a._o.d] ? a._o.d : Object.keys(DOMAINS)[0]; }
   });
   actEditsApplied = true;
 }
@@ -1439,7 +1541,7 @@ function applyEdits(list){
     const e = EDITS.g[g.id] || {};
     g.title = e.title ?? g._o.title; g.t = e.t ?? g._o.t;
     g.obj = e.obj ? e.obj.slice() : g._o.obj.slice();
-    g.acts = g._o.acts.filter(id=>ACT[id] && (EDITMODE || !EDITS.ahide.includes(id)));
+    g.acts = (e.acts || g._o.acts).filter(id=>ACT[id] && (EDITMODE || !EDITS.ahide.includes(id)));
   });
   let out = EDITMODE ? list : list.filter(g=>!EDITS.hidden.includes(g.id));
   if(EDITS.order.length){
@@ -1451,7 +1553,7 @@ function applyEdits(list){
 const goalById = id => applyEdits([...CUSTOM, ...YOURS, ...BUILTIN]).find(g=>g.id===id);
 
 /* page text (headings, labels, notes) */
-const STATIC_SEL = "header.top h1, header.top > div > p, .note, .tabs .tl, section h2, section h3, section .help, section label, section .hubnote, #printHint";
+const STATIC_SEL = "header.top h1, header.top p, .note, .tabs .tl, section h2, section h3, section .help, section label, section .hubnote, #printHint";
 const tkey = el => "t:"+el.tagName.toLowerCase()+":"+slug(el.textContent).slice(0,60);
 document.querySelectorAll(STATIC_SEL).forEach(el=>{
   if(el.closest("#builder,#stuPane,#goalList,#actList,#sheetGoals,#ng-acts,#editBar")) return;
@@ -1519,6 +1621,7 @@ document.addEventListener("click", e=>{
   if(!EDITMODE) return;
   const el = e.target.closest("[data-e]");
   if(el && el.closest("label,summary")) e.preventDefault();
+  const w = e.target.closest("[data-w]"); if(w && w.closest("label,summary")) e.preventDefault();
 }, true);
 document.addEventListener("paste", e=>{
   const el = e.target.closest && e.target.closest("[data-e]"); if(!el || !EDITMODE) return;
@@ -1584,6 +1687,9 @@ function bindBuilderEdits(g){
     const last = [...document.querySelectorAll("#objs [data-e]")].pop();
     if(last){ last.focus(); const r=document.createRange(); r.selectNodeContents(last); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
   };
+  const la = $("#linkAct");
+  if(la) la.onchange = ()=>{ if(!la.value) return; (EDITS.g[g.id] ||= {}).acts = [...g.acts, la.value]; saveEdits(); renderBuilder(); renderActs(); };
+  b.querySelectorAll("[data-unlink]").forEach(u=>u.onclick = e=>{ e.preventDefault(); e.stopPropagation(); (EDITS.g[g.id] ||= {}).acts = g.acts.filter(x=>x!==u.dataset.unlink); saveEdits(); renderBuilder(); renderActs(); });
   const undo = $("#undoGoalEdits");
   if(undo) undo.onclick = ()=>{ delete EDITS.g[g.id]; saveEdits(); renderBuilder(); renderList(); };
   if(EDITMODE) sortable($("#objs"), "li", items=>{
@@ -1616,7 +1722,7 @@ $("#barShrink").onclick = ()=>{ const bar=$("#editBar"); bar.classList.toggle("s
 let resetArmed = false;
 $("#resetAllEdits").onclick = e=>{
   if(!resetArmed){ resetArmed=true; e.target.textContent="Tap again to undo everything"; setTimeout(()=>{resetArmed=false; e.target.textContent="Undo all edits";},3000); return; }
-  EDITS = {g:{}, a:{}, order:[], hidden:[], ahide:[], text:{}}; saveEdits(); location.reload();
+  if(typeof ADMIN!=="undefined" && ADMIN){ EDITS = blankEdits(); saveEdits(); clearTimeout(pubTimer); publish().finally(()=>location.reload()); } else { try{ localStorage.removeItem("igb:edits"); }catch(err){} location.reload(); }
 };
 // drag the edit box
 (()=>{
@@ -1635,7 +1741,368 @@ $("#goalList").addEventListener("keydown", e=>{
   const it = e.target.closest(".item"); if(it && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); it.click(); }
 });
 
-renderAllBank(); renderActs(); renderSheet();
+/* =====================================================================
+   ADMIN: change everything on the site, and publish it to every device.
+   Open it once with ?admin at the end of the web address (it is remembered
+   on that device), or it opens by itself on a device with your GitHub key.
+   Everything saves as you type. With GitHub connected, changes publish to
+   settings/site.js in this repository, so every visitor and device sees them.
+   ===================================================================== */
+const ADMIN = (()=>{ try{
+  const q = new URLSearchParams(location.search).get("admin");
+  if(q==="off") localStorage.removeItem("igb:admin"); else if(q!==null) localStorage.setItem("igb:admin","1");
+  return localStorage.getItem("igb:admin")==="1" || !!(localStorage.getItem("igb:ghToken")||localStorage.getItem("td:ghToken"));
+}catch(e){ return false; } })();
+
+/* ---------- look: colors, fonts, size, logo, light/dark ---------- */
+const FONTS = {
+  "Atkinson Hyperlegible":"\"Atkinson Hyperlegible\", system-ui, sans-serif",
+  "Lexend":"\"Lexend\", system-ui, sans-serif",
+  "Nunito":"\"Nunito\", system-ui, sans-serif",
+  "Kalam (handwritten)":"\"Kalam\", cursive",
+  "System":"system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "Georgia (serif)":"Georgia, \"Times New Roman\", serif"
+};
+function loadFont(name){
+  const fam = {"Nunito":"Nunito:wght@400;600;700","Kalam (handwritten)":"Kalam:wght@400;700"}[name];
+  if(!fam || document.getElementById("f-"+name.split(" ")[0])) return;
+  const l = document.createElement("link"); l.id="f-"+name.split(" ")[0]; l.rel="stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family="+fam+"&display=swap"; document.head.appendChild(l);
+}
+function applyLook(){
+  const L = EDITS.look || {}, r = document.documentElement, st = r.style;
+  const set = (v,val)=>{ if(val) st.setProperty(v,val); else st.removeProperty(v); };
+  set("--accent", L.accent); set("--accent-soft", L.accent ? `color-mix(in srgb, ${L.accent} 18%, var(--surface))` : "");
+  set("--bg", L.bg); set("--surface", L.surface); set("--ink", L.ink); set("--hl", L.hl);
+  set("--r", L.radius!=null && L.radius!=="" ? L.radius+"px" : "");
+  if(L.font && FONTS[L.font]){ loadFont(L.font); set("--font-body", FONTS[L.font]); } else set("--font-body","");
+  if(L.dfont && FONTS[L.dfont]){ loadFont(L.dfont); set("--font-display", FONTS[L.dfont]); } else set("--font-display","");
+  const size = +L.size || 100;
+  st.fontSize = size===100 ? "" : size+"%";
+  document.body.style.fontSize = size===100 ? "" : (15*size/100)+"px";
+  if(L.theme==="light"||L.theme==="dark") r.dataset.theme = L.theme; else delete r.dataset.theme;
+  const logo = $("#siteLogo");
+  if(L.logo){ logo.src = L.logo; logo.hidden = false; logo.style.maxHeight = (L.logoSize||64)+"px"; } else { logo.hidden = true; logo.removeAttribute("src"); }
+  document.title = L.tabTitle || $("header.top h1").textContent || "IEP Goal Bank";
+  $("#editToggle").hidden = !ADMIN && L.visitorEdit===false;
+}
+
+/* ---------- tabs: order, show/hide ---------- */
+const TAB_ORDER0 = [...document.querySelectorAll(".tabs button[data-view]")].map(b=>b.dataset.view);
+function applyTabs(){
+  const bar = $(".tabs"), T = EDITS.tabs || {}, ord = T.order || [], hid = T.hidden || [];
+  const btns = TAB_ORDER0.map(v=>bar.querySelector(`button[data-view="${v}"]`));
+  const pos = v=>{ const i = ord.indexOf(v); return i<0 ? 100+TAB_ORDER0.indexOf(v) : i; };
+  btns.sort((a,b)=>pos(a.dataset.view)-pos(b.dataset.view)).forEach(b=>{ bar.insertBefore(b, $("#editToggle")); b.hidden = hid.includes(b.dataset.view); });
+  const cur = btns.find(b=>b.getAttribute("aria-selected")==="true");
+  if(!cur || cur.hidden){ const first = btns.find(b=>!b.hidden); if(first) show(first.dataset.view); }
+}
+
+/* ---------- hide any box on the page ---------- */
+const BLOCK_SEL = ".note, .hubnote, .search, .chips, .filters .field, .panel, .sheet-head .field, #builder > .sec, #builder > .fields > .field, #builder > .std, #builder > p.help, #builder > .eyebrow, #addStu, #pasteForm";
+function blkKey(el){
+  if(el.dataset.blk) return el.dataset.blk;
+  const sec = (el.closest("section")||{}).id || "page";
+  const lab = el.querySelector("label[for]");
+  const head = el.querySelector("h2,h3,label");
+  const name = el.id || (lab && lab.getAttribute("for")) || (head ? slug((head.dataset.w||head.textContent||"")).slice(0,40) : "") || el.className.split(" ")[0];
+  return el.dataset.blk = sec+":"+name;
+}
+function applyBlocks(){
+  const hid = EDITS.blocks || [];
+  document.querySelectorAll(BLOCK_SEL).forEach(el=>{
+    if(el.parentElement && el.parentElement.classList.contains("blkwrap")) el = el.parentElement;
+    else if(el.hasAttribute("data-e") || el.children.length===0){ const w = document.createElement("div"); w.className = "blkwrap"; if(!el.dataset.blk) blkKey(el); w.dataset.blk = el.dataset.blk; el.before(w); w.appendChild(el); el = w; }
+    const k = blkKey(el), off = hid.includes(k);
+    el.classList.toggle("blk-off", off && !EDITMODE);
+    el.classList.toggle("is-hidden", off && EDITMODE);
+    let x = el.querySelector(":scope > .blk-x");
+    if(!x){ x = document.createElement("button"); x.type="button"; x.className="eh-x blk-x"; x.dataset.noswap=""; el.prepend(x); }
+    const want = off ? "Show" : "×";
+    if(x.textContent!==want){ x.textContent = want; x.title = off ? "Show this box" : "Hide this box"; }
+  });
+}
+document.addEventListener("click", e=>{
+  const x = e.target.closest(".blk-x"); if(!x || !EDITMODE) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = x.parentElement.dataset.blk, hid = EDITS.blocks || [];
+  EDITS.blocks = hid.includes(k) ? hid.filter(h=>h!==k) : [...hid, k];
+  saveEdits(); applyBlocks();
+}, true);
+
+/* ---------- every other word: buttons, labels, headings, menus, hints ---------- */
+const WORD_SEL = "h1,h2,h3,h4,label,.help,.hubnote,.note,.empty,summary,th,button,option,legend";
+const WORD_SKIP = "#adminBox,#editBar,#preview,#objs,#ladder,#downList,#upList,#howList,#goalList .item,#actList .card .t,#actList .card .k,.tdswap-ui,[data-noswap],#trackLine,#modeLine,#howSum,#hubStatus,#printHint,.toast,#sheetCount,.blk-x,.eh-x,.eh-grip,.mini";
+const ORIG = new WeakMap(), SEEN = new Map();
+function wordable(t){ return t && t.length>1 && !/^[\d\s·×+–\-⋮.,%()]+$/.test(t); }
+function applyWords(){
+  const W = EDITS.words || {};
+  document.querySelectorAll(WORD_SEL).forEach(el=>{
+    if(el.hasAttribute("data-e") || el.closest(WORD_SKIP)) return;
+    if(el.dataset.w){
+      if(document.activeElement===el) return;
+      const now = el.textContent.trim();
+      if(now && now!==el.dataset.w && now!==W[el.dataset.w]){ el.dataset.w = now; if(!SEEN.has(now)) SEEN.set(now,"Text"); }
+      const want = W[el.dataset.w] ?? el.dataset.w;
+      if(el.textContent!==want) el.textContent = want;
+      return;
+    }
+    let only = el.children.length===0 && !el.closest("button,select,.tabs,a") && el.tagName!=="BUTTON" && el.tagName!=="OPTION";
+    el.childNodes.forEach(n=>{
+      if(n.nodeType!==3) return;
+      let o = ORIG.get(n); if(o===undefined){ o = n.data; ORIG.set(n,o); }
+      const t = o.trim(); if(!wordable(t)) return;
+      if(!SEEN.has(t)) SEEN.set(t, (el.tagName==="BUTTON"||el.closest("button"))?"Button":el.tagName==="OPTION"?"Menu choice":"Text");
+      if(only){ el.dataset.w = t; }
+      const want = W[t]!=null ? o.replace(t, W[t]) : o;
+      if(n.data!==want) n.data = want;
+    });
+  });
+  const P = EDITS.ph || {};
+  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
+    if(el.closest("#adminBox")) return;
+    if(el.dataset.ph0==null) el.dataset.ph0 = el.getAttribute("placeholder");
+    const o = el.dataset.ph0; if(!o) return;
+    if(!SEEN.has(o)) SEEN.set(o, "Hint in a box");
+    const want = P[o] ?? o; if(el.placeholder!==want) el.placeholder = want;
+  });
+}
+document.addEventListener("focusin", e=>{ const el=e.target.closest && e.target.closest("[data-w]"); if(el && EDITMODE) el._before = el.innerText.trim(); });
+document.addEventListener("focusout", e=>{
+  const el = e.target.closest && e.target.closest("[data-w]"); if(!el || !EDITMODE) return;
+  const val = el.innerText.replace(/\s+/g," ").trim(), k = el.dataset.w;
+  if(val===el._before) return;
+  if(!val || val===k) delete EDITS.words[k]; else EDITS.words[k] = val;
+  saveEdits(); applyWords();
+});
+document.addEventListener("keydown", e=>{
+  const el = e.target.closest && e.target.closest("[data-w]"); if(!el || !EDITMODE) return;
+  if(e.key==="Enter"){ e.preventDefault(); el.blur(); }
+  if(e.key==="Escape"){ e.preventDefault(); el.innerText = el._before ?? el.innerText; el.blur(); }
+});
+
+/* run on every redraw */
+let layoutBusy = false;
+function applyLayout(){
+  if(layoutBusy) return; layoutBusy = true;
+  try{
+    applyBlocks(); applyWords();
+    document.querySelectorAll("[data-w]").forEach(el=>{
+      const want = EDITMODE ? "plaintext-only" : "false";
+      if(el.getAttribute("contenteditable")!==want) el.setAttribute("contenteditable", want);
+    });
+  } finally { layoutBusy = false; }
+}
+const _decorate = decorate;
+decorate = function(){ _decorate(); applyLayout(); };
+
+/* menus that were built once at the start */
+function refreshMenus(){
+  const domOpts = Object.entries(DOMAINS).map(([k,d])=>`<option value="${k}">${esc(d.label)}</option>`).join("");
+  ["#ng-d","#im-d"].forEach(s=>{ const el=$(s), v=el.value; el.innerHTML = domOpts; if(DOMAINS[v]) el.value = v; });
+  const sf = $("#srcFilter"), sv = sf.value;
+  sf.innerHTML = `<option value="">All sources</option>` + Object.entries(SOURCES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join(""); sf.value = sv;
+  const ns = $("#ng-src"), nv = ns.value;
+  ns.innerHTML = Object.entries(SOURCES).filter(([k])=>!["bank","yours","starters","levels"].includes(k)).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join(""); if(nv) ns.value = nv;
+  $("#ng-acts").innerHTML = ACTS.map(a=>`<label><input type="checkbox" value="${a.id}">${esc(a.title)}</label>`).join("");
+}
+function redrawAll(){ applySiteData(); applyActEdits(); refreshMenus(); CUSTOM = customList().sort((a,b)=>b.at-a.at); if(!DOMAINS[state.domain]) state.domain="all"; if(actDomain!=="all" && !DOMAINS[actDomain]) actDomain="all"; renderAllBank(); renderActs(); renderSheet(); applyTabs(); applyLayout(); }
+
+/* ---------- publishing to every device (GitHub) ---------- */
+function rawGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : ""; }catch(e){ return localStorage.getItem(k)||""; } }
+function gh(){
+  const tok = rawGet("igb:ghToken") || rawGet("td:ghToken");
+  const host = /^([^.]+)\.github\.io$/i.exec(location.hostname), seg = location.pathname.split("/").filter(Boolean)[0];
+  const repo = rawGet("igb:ghRepo") || (host && seg ? host[1]+"/"+seg : "");
+  const auto = rawGet("igb:ghAuto");
+  return {tok, repo, auto: auto!==false, on: !!(tok && repo)};
+}
+function siteData(){
+  const custom = {...(PUB.custom||{}), ...localCustom()};
+  Object.keys(custom).forEach(k=>{ if(!custom[k]) delete custom[k]; });
+  return {...JSON.parse(JSON.stringify(EDITS)), custom, _at: new Date().toISOString()};
+}
+function siteFile(){ return "/* IEP Goal Bank: your site settings. Made by the Admin box; you don't need to edit this by hand. */\nwindow.IGB_SITE = " + JSON.stringify(siteData(), null, 1) + ";\n"; }
+let pubTimer = null, pubBusy = false, pubAgain = false;
+function adStatus(t){ const s=$("#adStatus"); if(s) s.textContent = t; }
+function publishSoon(){
+  if(!ADMIN) return;
+  const g = gh();
+  if(!g.on || !g.auto){ adStatus("Saved on this device"); return; }
+  adStatus("Saving…"); clearTimeout(pubTimer); pubTimer = setTimeout(publish, 2500);
+}
+async function publish(){
+  const g = gh(); if(!g.on){ adStatus("Saved on this device. Connect GitHub to publish."); return false; }
+  if(pubBusy){ pubAgain = true; return; }
+  pubBusy = true; adStatus("Publishing…");
+  const url = "https://api.github.com/repos/"+g.repo+"/contents/settings/site.js";
+  const H = {"Accept":"application/vnd.github+json","Authorization":"Bearer "+g.tok};
+  try{
+    let sha; const cur = await fetch(url+"?t="+Date.now(), {headers:H}); if(cur.ok) sha = (await cur.json()).sha;
+    const body = {message:"Admin: update site settings", content: btoa(unescape(encodeURIComponent(siteFile()))), ...(sha?{sha}:{})};
+    const r = await fetch(url, {method:"PUT", headers:H, body:JSON.stringify(body)});
+    adStatus(r.ok ? "Published · every device in a minute or two" : (r.status===401||r.status===403||r.status===404 ? "GitHub key can't write to this site. See Publish below." : "Couldn't publish ("+r.status+"). Saved on this device."));
+    return r.ok;
+  }catch(e){ adStatus("Offline. Saved on this device."); return false; }
+  finally{ pubBusy = false; if(pubAgain){ pubAgain = false; publishSoon(); } }
+}
+
+/* ---------- the Admin box ---------- */
+function h(t){ return esc(t); }
+function row(label, input){ return `<div class="ad-row"><label>${h(label)}</label>${input}</div>`; }
+function colorVal(v, fb){ return /^#[0-9a-f]{6}$/i.test(v||"") ? v : fb; }
+function cssVar(n){ const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : "#888888"; }
+let openSecs = new Set(["look"]);
+function drawAdmin(){
+  const L = EDITS.look || {}, T = EDITS.tabs || {}, g = gh();
+  const h1k = $("header.top h1").dataset.e;
+  const tabs = [...document.querySelectorAll(".tabs button[data-view]")];
+  const fontOpts = sel => `<option value="">Default</option>`+Object.keys(FONTS).map(f=>`<option ${f===sel?"selected":""}>${h(f)}</option>`).join("");
+  const sec = (id, title, body)=>`<details data-sec="${id}" ${openSecs.has(id)?"open":""}><summary>${h(title)}</summary>${body}</details>`;
+  $("#adBody").innerHTML =
+  sec("look","Look", `
+    ${row("Site name", `<input data-h1 value="${h($("header.top h1").textContent)}">`)}
+    ${row("Browser tab name", `<input data-look="tabTitle" value="${h(L.tabTitle||"")}" placeholder="Same as site name">`)}
+    ${row("Logo", `<input data-look="logo" value="${h(L.logo&&!L.logo.startsWith("data:")?L.logo:"")}" placeholder="${L.logo&&L.logo.startsWith("data:")?"Your picture":"Picture link, or pick a picture"}"><label class="ad-btn" style="flex:0 0 auto">Pick<input type="file" accept="image/*" id="adLogoFile" hidden></label>${L.logo?`<button type="button" class="ad-btn" data-clear="logo">Remove</button>`:""}`)}
+    ${L.logo?row("Logo size", `<input type="range" min="32" max="140" data-look="logoSize" value="${L.logoSize||64}">`):""}
+    ${row("Main color", `<input type="color" data-look="accent" value="${colorVal(L.accent, cssVar("--accent"))}"><button type="button" class="mini" data-clear="accent">Default</button>`)}
+    ${row("Background", `<input type="color" data-look="bg" value="${colorVal(L.bg, cssVar("--bg"))}"><button type="button" class="mini" data-clear="bg">Default</button>`)}
+    ${row("Cards and boxes", `<input type="color" data-look="surface" value="${colorVal(L.surface, cssVar("--surface"))}"><button type="button" class="mini" data-clear="surface">Default</button>`)}
+    ${row("Text color", `<input type="color" data-look="ink" value="${colorVal(L.ink, cssVar("--ink"))}"><button type="button" class="mini" data-clear="ink">Default</button>`)}
+    ${row("Highlight", `<input type="color" data-look="hl" value="${colorVal(L.hl, cssVar("--hl"))}"><button type="button" class="mini" data-clear="hl">Default</button>`)}
+    ${row("Text font", `<select data-look="font">${fontOpts(L.font)}</select>`)}
+    ${row("Heading font", `<select data-look="dfont">${fontOpts(L.dfont)}</select>`)}
+    ${row("Text size", `<input type="range" min="80" max="140" step="5" data-look="size" value="${L.size||100}"><span>${L.size||100}%</span>`)}
+    ${row("Rounded corners", `<input type="range" min="0" max="24" data-look="radius" value="${L.radius!=null&&L.radius!==""?L.radius:10}">`)}
+    ${row("Light or dark", `<select data-look="theme"><option value="">Match the device</option><option value="light" ${L.theme==="light"?"selected":""}>Always light</option><option value="dark" ${L.theme==="dark"?"selected":""}>Always dark</option></select>`)}
+    ${row("Visitors", `<select data-look="visitorEdit"><option value="">Can use Edit (their own browser only)</option><option value="no" ${L.visitorEdit===false?"selected":""}>Can't edit</option></select>`)}
+    <p class="ad-note">To change any other word, turn on Edit and tap it, or use "Every word" below.</p>
+    <button type="button" class="ad-btn" data-resetlook>Reset the look</button>`) +
+  sec("tabs","Tabs", `<p class="ad-note">Drag ⋮⋮ to reorder. Uncheck to hide a tab.</p><div class="ad-list" id="adTabs">${tabs.map(b=>{ const tl=b.querySelector(".tl"); return `<div class="ad-row" data-view="${b.dataset.view}"><span class="grip">⋮⋮</span><input type="checkbox" ${b.hidden?"":"checked"} data-tabshow aria-label="Show tab"><input data-tabname="${h(tl.dataset.e)}" value="${h(tl.textContent)}"></div>`; }).join("")}</div>`) +
+  sec("areas","Areas (colors and names)", `<div class="ad-list">${Object.entries(DOMAINS).map(([k,d])=>`<div class="ad-row"><input type="color" data-domc="${k}" value="${cssVar(d.c)}"><input data-doml="${k}" value="${h(d.label)}">${d.mine?`<button type="button" class="mini" data-domdel="${k}">Remove</button>`:`<button type="button" class="mini" data-domreset="${k}">Default</button>`}</div>`).join("")}</div><button type="button" class="ad-btn" id="adAddDom">+ Add an area</button>`) +
+  sec("src","Goal sources (names)", `<div class="ad-list">${Object.keys(SOURCES_O).map(k=>`<div class="ad-row"><input data-src="${k}" value="${h(SOURCES[k])}" placeholder="${h(SOURCES_O[k])}"></div>`).join("")}</div>`) +
+  sec("fields","Fill-in blanks (names and starting answers)", `<p class="ad-note">These are the boxes in the goal builder, like Timeframe and Prompt level.</p><div class="ad-list">${COMMON.map(f=>`<div class="ad-row" style="display:block"><input data-fl="${f.k}" value="${h(f.label)}" aria-label="Name" style="width:100%;margin-bottom:4px"><input data-fd="${f.k}" value="${h(f.def||"")}" placeholder="Starting answer (blank = empty)" style="width:100%;margin-bottom:4px"><input data-fp="${f.k}" value="${h(f.ph||"")}" placeholder="Hint in the box" style="width:100%"></div>`).join("")}</div>`) +
+  sec("words","Every word", `<p class="ad-note">Buttons, menus, hints and labels. Open other tabs and goals to add their words to this list. Clear a box to go back to the original.</p><input type="search" id="adWordQ" placeholder="Find a word"><div class="ad-words" id="adWords"></div>`) +
+  sec("hidden","Hidden things", `<p class="ad-note">${(EDITS.hidden||[]).length} goals, ${(EDITS.ahide||[]).length} activities and ${(EDITS.blocks||[]).length} boxes are hidden. Turn on Edit to see them dimmed and tap Show.</p><button type="button" class="ad-btn" id="adShowAll">Show everything again</button>`) +
+  sec("backup","Backup", `<p class="ad-note">Download all your changes as one file, or load one back in (for example, onto a copy of this site).</p><div class="ad-row"><button type="button" class="ad-btn" id="adDl">Download settings</button><label class="ad-btn">Load settings<input type="file" accept=".js,.json" id="adLoad" hidden></label></div>`) +
+  sec("pub","Publish to every device", g.on
+    ? `<p class="ad-note">Connected to GitHub (${h(g.repo)}). ${g.auto?"Changes publish by themselves a few seconds after you stop.":"Auto-publish is off."}</p><div class="ad-row"><button type="button" class="ad-btn pri" id="adPub">Publish now</button><label><input type="checkbox" id="adAuto" ${g.auto?"checked":""}> Publish by itself</label></div><button type="button" class="mini" id="adNewKey">Use a different GitHub key</button><div id="adKeyBox" hidden></div>`
+    : `<p class="ad-note">Right now your changes are saved on this device only. Paste a GitHub key that can write to <strong>${h(g.repo||"this site's repository")}</strong> (fine-grained token, Contents: Read and write). Your Teacher Dash key works if it includes this repository.</p><div id="adKeyBox"></div>`);
+  drawKeyBox(!g.on); drawWords();
+  $("#adBody").querySelectorAll("details").forEach(d=>d.ontoggle=()=>{ d.open ? openSecs.add(d.dataset.sec) : openSecs.delete(d.dataset.sec); });
+  tabSortable();
+}
+function drawKeyBox(on){
+  const b = $("#adKeyBox"); if(!b) return;
+  b.hidden = !on;
+  b.innerHTML = `<div class="ad-row"><input type="password" id="adKey" placeholder="Paste GitHub key"></div><div class="ad-row"><input id="adRepo" value="${h(gh().repo)}" placeholder="name/repository"><button type="button" class="ad-btn pri" id="adKeySave">Connect</button></div><p class="ad-note" id="adKeyMsg"></p>`;
+}
+function drawWords(){
+  const box = $("#adWords"); if(!box) return;
+  const q = ($("#adWordQ").value||"").toLowerCase(), W = EDITS.words||{}, P = EDITS.ph||{};
+  const items = [...SEEN.entries()].filter(([t])=>!q || t.toLowerCase().includes(q) || String(W[t]||P[t]||"").toLowerCase().includes(q));
+  items.sort((a,b)=>((W[b[0]]??P[b[0]])!=null)-((W[a[0]]??P[a[0]])!=null));
+  box.innerHTML = items.slice(0,250).map(([t,kind])=>{ const ph = kind==="Hint in a box"; const cur = ph ? P[t] : W[t];
+    return `<div class="ad-row"><span class="o">${h(kind)}: ${h(t)}</span><input data-word="${h(t)}" ${ph?"data-isph":""} value="${h(cur??"")}" placeholder="${h(t)}"></div>`; }).join("") || `<p class="ad-note">No words match.</p>`;
+}
+function tabSortable(){
+  const list = $("#adTabs"); if(!list) return;
+  list.querySelectorAll(".grip").forEach(gp=>{
+    gp.onpointerdown = e=>{
+      e.preventDefault(); const it = gp.closest(".ad-row"); gp.setPointerCapture(e.pointerId); it.classList.add("dragging");
+      const move = ev=>{ const sibs=[...list.children].filter(x=>x!==it); const before=sibs.find(s=>{const r=s.getBoundingClientRect(); return ev.clientY < r.top+r.height/2;}); if(before) list.insertBefore(it,before); else list.appendChild(it); };
+      const up = ()=>{ gp.removeEventListener("pointermove",move); gp.removeEventListener("pointerup",up); it.classList.remove("dragging");
+        EDITS.tabs = {...(EDITS.tabs||{}), order:[...list.children].map(r=>r.dataset.view)}; saveEdits(); applyTabs(); };
+      gp.addEventListener("pointermove",move); gp.addEventListener("pointerup",up);
+    };
+  });
+}
+function lookSet(k, v){ EDITS.look = {...(EDITS.look||{})}; if(v===""||v==null) delete EDITS.look[k]; else EDITS.look[k] = v; saveEdits(); applyLook(); }
+const adBody = $("#adBody");
+adBody.addEventListener("input", e=>{
+  const t = e.target, d = t.dataset;
+  if(d.h1!=null){ const el=$("header.top h1"); el.textContent = t.value; EDITS.text[el.dataset.e] = t.value; saveEdits(); applyLook(); }
+  else if(d.look){
+    let v = t.value;
+    if(d.look==="visitorEdit") v = v==="no" ? false : "";
+    if(d.look==="size"){ t.nextElementSibling.textContent = v+"%"; v = +v; if(v===100) v=""; }
+    if(d.look==="radius"||d.look==="logoSize") v = +v;
+    lookSet(d.look, v);
+  }
+  else if(d.tabname){ EDITS.text[d.tabname] = t.value; const el=document.querySelector(`[data-e="${CSS.escape(d.tabname)}"]`); if(el) el.textContent = t.value; saveEdits(); }
+  else if(d.domc){ (EDITS.dom[d.domc] ||= {}).color = t.value; saveEdits(); applySiteData(); }
+  else if(d.doml){ const e2 = (EDITS.dom[d.doml] ||= {}); e2.label = t.value; const nd=(EDITS.newDom||[]).find(x=>x.k===d.doml); if(nd) nd.label=t.value; saveEdits(); clearTimeout(adBody._rt); adBody._rt=setTimeout(redrawAll,400); }
+  else if(d.src){ if(t.value) EDITS.src[d.src] = t.value; else delete EDITS.src[d.src]; saveEdits(); clearTimeout(adBody._rt); adBody._rt=setTimeout(redrawAll,400); }
+  else if(d.fl||d.fd||d.fp){ const k = d.fl||d.fd||d.fp, f = (EDITS.fields[k] ||= {}); const prop = d.fl?"label":d.fd?"def":"ph"; if(d.fl && !t.value) delete f.label; else f[prop] = t.value; saveEdits(); applySiteData(); clearTimeout(adBody._rt); adBody._rt=setTimeout(()=>renderBuilder(),400); }
+  else if(d.word!=null){ const bag = t.hasAttribute("data-isph") ? (EDITS.ph ||= {}) : (EDITS.words ||= {}); if(t.value) bag[d.word] = t.value; else delete bag[d.word]; saveEdits(); applyWords(); }
+  else if(t.id==="adWordQ") drawWords();
+});
+adBody.addEventListener("change", async e=>{
+  const t = e.target;
+  if(t.matches("[data-tabshow]")){ const v = t.closest(".ad-row").dataset.view, hid = (EDITS.tabs||{}).hidden||[]; EDITS.tabs = {...(EDITS.tabs||{}), hidden: t.checked ? hid.filter(x=>x!==v) : [...hid, v]}; saveEdits(); applyTabs(); }
+  else if(t.id==="adAuto"){ localStorage.setItem("igb:ghAuto", JSON.stringify(t.checked)); drawAdmin(); }
+  else if(t.id==="adLogoFile" && t.files[0]){
+    const img = new Image(); img.onload = ()=>{ const s = Math.min(1, 320/Math.max(img.width,img.height)), c = document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); lookSet("logo", c.toDataURL("image/png")); URL.revokeObjectURL(img.src); drawAdmin(); };
+    img.src = URL.createObjectURL(t.files[0]);
+  }
+  else if(t.id==="adLoad" && t.files[0]){
+    const txt = await t.files[0].text();
+    try{ const m = txt.match(/IGB_SITE\s*=\s*([\s\S]*?);?\s*$/); const data = JSON.parse(m ? m[1].replace(/;\s*$/,"") : txt);
+      const {custom, _at, ...rest} = data; localStorage.setItem("igb:edits", JSON.stringify({...rest, _full: ADMIN||undefined})); if(custom) store.set("custom", {...localCustom(), ...custom});
+      adStatus("Loaded. Reloading…"); publishSoon(); setTimeout(()=>location.reload(), pubTimer?3500:300);
+    }catch(err){ adStatus("That file isn't a settings file."); }
+  }
+});
+adBody.addEventListener("click", async e=>{
+  const t = e.target.closest("button"); if(!t) return;
+  const d = t.dataset;
+  if(d.clear){ lookSet(d.clear, ""); drawAdmin(); }
+  else if(t.hasAttribute("data-resetlook")){ EDITS.look = {visitorEdit:(EDITS.look||{}).visitorEdit}; if(EDITS.look.visitorEdit==null) delete EDITS.look.visitorEdit; saveEdits(); applyLook(); drawAdmin(); }
+  else if(d.domreset){ delete EDITS.dom[d.domreset]; saveEdits(); redrawAll(); drawAdmin(); }
+  else if(d.domdel){ EDITS.newDom = EDITS.newDom.filter(x=>x.k!==d.domdel); delete EDITS.dom[d.domdel]; saveEdits(); redrawAll(); drawAdmin(); }
+  else if(t.id==="adAddDom"){ const k = "c"+Date.now().toString(36); EDITS.newDom = [...(EDITS.newDom||[]), {k, label:"New area"}]; EDITS.dom[k] = {label:"New area", color:"#6b7280"}; saveEdits(); redrawAll(); drawAdmin(); const inp = $(`[data-doml="${k}"]`); if(inp){ inp.focus(); inp.select(); } }
+  else if(t.id==="adShowAll"){ EDITS.hidden=[]; EDITS.ahide=[]; EDITS.blocks=[]; EDITS.tabs = {...(EDITS.tabs||{}), hidden:[]}; saveEdits(); redrawAll(); drawAdmin(); }
+  else if(t.id==="adDl"){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([siteFile()],{type:"text/javascript"})); a.download = "site.js"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
+  else if(t.id==="adPub"){ const ok = await publish(); if(ok) adStatus("Published · every device in a minute or two"); }
+  else if(t.id==="adNewKey"){ drawKeyBox(true); }
+  else if(t.id==="adKeySave"){
+    const key = $("#adKey").value.trim(), repo = $("#adRepo").value.trim(), msg = $("#adKeyMsg");
+    if(!key || !/^[\w.-]+\/[\w.-]+$/.test(repo)){ msg.textContent = "Paste the key, and the repository as name/repository."; return; }
+    msg.textContent = "Checking with GitHub…";
+    try{
+      const r = await fetch("https://api.github.com/repos/"+repo, {headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+key}});
+      const j = r.ok ? await r.json() : null;
+      if(!r.ok){ msg.textContent = r.status===401 ? "GitHub didn't accept that key. Copy it again." : "That key can't see "+repo+". Add this repository to the key."; return; }
+      if(j.permissions && !j.permissions.push){ msg.textContent = "The key can only read. Set Contents to Read and write."; return; }
+      localStorage.setItem("igb:ghToken", JSON.stringify(key)); localStorage.setItem("igb:ghRepo", JSON.stringify(repo)); localStorage.setItem("igb:admin","1");
+      drawAdmin(); publish();
+    }catch(err){ msg.textContent = "Couldn't reach GitHub. Check the connection."; }
+  }
+});
+function openAdmin(on){
+  $("#adminBox").hidden = !on;
+  if(on){ applyLayout(); drawAdmin(); adStatus(gh().on ? (gh().auto?"Publishes by itself":"Connected to GitHub") : "Saved on this device"); }
+}
+$("#adminToggle").hidden = !ADMIN; $("#openAdmin").hidden = !ADMIN;
+$("#adminToggle").onclick = ()=>openAdmin($("#adminBox").hidden);
+$("#openAdmin").onclick = ()=>openAdmin(true);
+$("#adClose").onclick = ()=>openAdmin(false);
+$("#adShrink").onclick = ()=>{ const b=$("#adminBox"); b.classList.toggle("small"); $("#adShrink").textContent = b.classList.contains("small") ? "+" : "–"; };
+(()=>{
+  const box=$("#adminBox"), gp=$("#adGrip");
+  gp.onpointerdown = e=>{
+    e.preventDefault(); gp.setPointerCapture(e.pointerId);
+    const r = box.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+    const move = ev=>{ box.style.right="auto"; box.style.left=Math.max(4,Math.min(innerWidth-r.width-4, ev.clientX-dx))+"px"; box.style.top=Math.max(4,Math.min(innerHeight-60, ev.clientY-dy))+"px"; };
+    const up = ()=>{ gp.removeEventListener("pointermove",move); gp.removeEventListener("pointerup",up); };
+    gp.addEventListener("pointermove",move); gp.addEventListener("pointerup",up);
+  };
+})();
+/* keep the word list fresh while the box is open */
+new MutationObserver(()=>{ if(!$("#adminBox").hidden && !$("#adminBox").contains(document.activeElement)){ clearTimeout(drawWords._t); drawWords._t = setTimeout(drawWords, 600); } }).observe($(".wrap"), {childList:true, subtree:true});
+applyLook(); applyTabs();
+
+renderAllBank(); renderActs(); renderSheet(); applyLayout();
 </script>
 
 </body>
