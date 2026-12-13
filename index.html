@@ -201,6 +201,14 @@ body.editing [data-e]{outline:1px dashed color-mix(in srgb,var(--accent) 55%,tra
 body.editing [data-e]:focus{outline:2px solid var(--accent);background:var(--surface);color:var(--ink)}
 body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
 .is-hidden{opacity:.45}
+.namebox{margin:18px 0 10px;padding:12px 14px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface)}
+.namebox .nm-on{font-weight:700;display:flex;gap:8px;align-items:center;cursor:pointer}
+.namebox .row{margin-top:8px;align-items:center}
+.namebox .nm-ph label{color:var(--muted);font-size:.85rem}
+.namebox input:not([type=checkbox]){padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.namebox #nmOnce{flex:1;min-width:0}
+.namebox .help{margin:8px 0 0}
+mark.ph{background:var(--hl);color:var(--hl-ink);padding:0 3px;border-radius:3px}
 /* ---- admin ---- */
 .brand{display:flex;align-items:center;gap:14px}
 #siteLogo{max-height:64px;max-width:160px;border-radius:8px;object-fit:contain}
@@ -363,8 +371,15 @@ select.mini{padding:1px 4px}
         <div class="field"><label for="sh-dates">IEP dates</label><input id="sh-dates" placeholder="e.g. 9/2026 to 9/2027"></div>
       </div>
       <div id="sheetGoals"></div>
+      <div class="namebox noprint">
+        <label class="nm-on"><input type="checkbox" id="nmOn"> Leave the student's name out (nameless copy)</label>
+        <div class="row nm-ph"><label for="nmPh">Put this where the name goes</label><input id="nmPh" value="[Student]"></div>
+        <p class="help" id="nmHelp"></p>
+        <div class="row nm-once"><input id="nmOnce" placeholder="Or type a name for one copy only (not saved)" aria-label="Name for this copy only"><button class="btn" type="button" id="copyOnce">Copy with this name</button></div>
+      </div>
       <div class="row noprint">
         <button class="btn primary" id="copySheet">Copy goal sheet</button>
+        <button class="btn" id="copyGoalsOnly">Copy goals only</button>
         <button class="btn" id="printSheet" hidden>Print</button>
         <button class="btn ghost" id="clearSheet">Clear sheet</button>
         <span class="toast" id="sheetToast" role="status"></span>
@@ -1175,11 +1190,11 @@ function renderBuilder(){
   }));
   $("#addGoal").onclick = ()=>{
     const v = valuesFor(g);
-    state.sheet.push({std:g.std||"", gid:g.id, d:g.d, ab:g.ab||"", code:v.ablls||g.refs||"", title:g.title, text:fill(g.t,v,false), baseline:v.baseline, obj:state.objOverride[g.id]?state.objOverride[g.id].slice():g.obj.map(o=>fill(o,v,false)), acts:state.chosen[g.id].slice(), plan:planText(g)});
+    state.sheet.push({stu:v.student||"", std:g.std||"", gid:g.id, d:g.d, ab:g.ab||"", code:v.ablls||g.refs||"", title:g.title, text:fill(g.t,v,false), baseline:v.baseline, obj:state.objOverride[g.id]?state.objOverride[g.id].slice():g.obj.map(o=>fill(o,v,false)), acts:state.chosen[g.id].slice(), plan:planText(g)});
     store.set("sheet", state.sheet); renderSheet();
     flash("#toast","Added to goal sheet");
   };
-  $("#copyGoal").onclick = ()=>copyText(fill(g.t, valuesFor(g), false), "#toast");
+  $("#copyGoal").onclick = ()=>{ const v = valuesFor(g); copyText(nameOut(fill(g.t, v, false), {stu:v.student}), "#toast"); };
   $("#resetGoal").onclick = ()=>{delete state.values[g.id]; delete state.chosen[g.id]; delete state.adapt[g.id]; delete state.objOverride[g.id]; renderBuilder();};
   if(g.custom) $("#editGoal").onclick = ()=>{startEdit(g); show("add");};
   bindBuilderEdits(g);
@@ -1227,30 +1242,58 @@ $("#qa").oninput = e=>{actQ=e.target.value; renderActs();};
 $("#actList").onclick = e=>{const a=e.target.closest("[data-goto]"); if(!a) return; e.preventDefault(); state.selected=a.dataset.goto; state.domain="all"; show("bank"); renderAllBank();};
 
 /* ---- sheet view ---- */
+/* ---- nameless copies: the name is swapped for a placeholder you can find-and-replace later ---- */
+let NM = Object.assign({on:true, ph:"[Student]"}, store.get("nameMode", {}));
+let onceName = "";
+function reEsc(x){ return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+function nameOut(text, s){
+  const want = onceName || (NM.on ? (NM.ph || "[Student]") : (state.head.student || ""));
+  if(!want) return text;
+  const names = [...new Set([state.head.student, s && s.stu].filter(n=>n && n.trim().length>1 && n!==want))];
+  let out = String(text||"");
+  if(NM.on || onceName) names.forEach(n=>{ out = out.replace(new RegExp("(^|[^\\w])"+reEsc(n.trim())+"(?=$|[^\\w])","g"), (m,pre)=>pre+want); });
+  return out.split("[Student]").join(want);
+}
+function goalsOnlyText(){
+  return state.sheet.map((s,i)=>{
+    let t = `Goal ${i+1}: ${nameOut(s.text,s)}`;
+    if(s.obj.length) t += "\n" + s.obj.map((o,j)=>`  ${j+1}. ${nameOut(o,s)}`).join("\n");
+    return t;
+  }).join("\n\n") + "\n";
+}
 function sheetText(){
   const h = state.head;
-  let t = `IEP GOALS AND ACTIVITY PLAN\nStudent: ${h.student||""}   Grade: ${h.grade||""}\nCase manager: ${h.teacher||""}   IEP dates: ${h.dates||""}\n`;
+  let t = `IEP GOALS AND ACTIVITY PLAN\nStudent: ${onceName || (NM.on ? (NM.ph||"[Student]") : (h.student||""))}   Grade: ${h.grade||""}\nCase manager: ${h.teacher||""}   IEP dates: ${h.dates||""}\n`;
   state.sheet.forEach((s,i)=>{
-    t += `\nGoal ${i+1} (${DOMAINS[s.d].label}${s.code?`, ABLLS-R ${s.code}`:(s.ab?`, ABLLS-R area ${s.ab}`:"")}): ${s.title}\n${s.text}\n`;
+    t += `\nGoal ${i+1} (${DOMAINS[s.d].label}${s.code?`, ABLLS-R ${s.code}`:(s.ab?`, ABLLS-R area ${s.ab}`:"")}): ${s.title}\n${nameOut(s.text,s)}\n`;
     if(s.std) t += `Ohio standards: ${s.std}\n`;
     if(s.plan) t += `Teaching plan: ${s.plan}\n`;
-    if(s.baseline) t += `Baseline: ${s.baseline}\n`;
-    if(s.obj.length) t += `Objectives:\n${s.obj.map((o,j)=>`  ${j+1}. ${o}`).join("\n")}\n`;
+    if(s.baseline) t += `Baseline: ${nameOut(s.baseline,s)}\n`;
+    if(s.obj.length) t += `Objectives:\n${s.obj.map((o,j)=>`  ${j+1}. ${nameOut(o,s)}`).join("\n")}\n`;
     if(s.acts.length) t += `Activities:\n${s.acts.map(id=>`  - ${ACT[id].title} (${ACT[id].mat})`).join("\n")}\n`;
   });
   return t;
 }
+function phMark(t){ const e = esc(t), p = NM.on && NM.ph ? esc(NM.ph) : ""; return p ? e.split(p).join(`<mark class="ph">${p}</mark>`) : e; }
+function drawNameBox(){
+  $("#nmOn").checked = NM.on; $("#nmPh").value = NM.ph; $(".nm-ph").hidden = !NM.on;
+  const p = NM.ph || "[Student]";
+  $("#nmHelp").innerHTML = NM.on
+    ? `Copies use <code>${esc(p)}</code> where the name goes. After you paste into a Google Doc or Word, use <strong>Edit → Find and replace</strong>: find <code>${esc(p)}</code>, replace with the student's name, then Replace all.`
+    : `Copies use the name in the Student box above.`;
+}
 function renderSheet(){
+  drawNameBox();
   $("#sheetCount").textContent = state.sheet.length;
   ["student","grade","teacher","dates"].forEach(k=>{const el=$("#sh-"+k); if(document.activeElement!==el) el.value = state.head[k]||"";});
   $("#sheetGoals").innerHTML = state.sheet.length ? state.sheet.map((s,i)=>`
     <div class="g" style="--c:${color(s.d)}">
       <div class="eyebrow"><span>Goal ${i+1} · ${esc(DOMAINS[s.d].label)}${s.code?` · ABLLS-R ${esc(s.code)}`:(s.ab?` · ABLLS-R area ${s.ab}`:"")}</span><button class="rm" data-rm="${i}">Remove</button></div>
-      <p class="goal">${esc(s.text)}</p>
+      <p class="goal">${phMark(nameOut(s.text,s))}</p>
       ${s.std?`<p class="base"><strong>Ohio standards:</strong> ${esc(s.std)}</p>`:""}
       ${s.plan?`<p class="base"><strong>Teaching plan:</strong> ${esc(s.plan)}</p>`:""}
       ${s.baseline?`<p class="base"><strong>Baseline:</strong> ${esc(s.baseline)}</p>`:""}
-      ${s.obj.length?`<h4>Short-term objectives</h4><ol>${s.obj.map(o=>`<li>${esc(o)}</li>`).join("")}</ol>`:""}
+      ${s.obj.length?`<h4>Short-term objectives</h4><ol>${s.obj.map(o=>`<li>${phMark(nameOut(o,s))}</li>`).join("")}</ol>`:""}
       ${s.acts.length?`<h4>Activities</h4><ul>${s.acts.map(id=>`<li><strong>${esc(ACT[id].title)}</strong>. ${esc(ACT[id].mat)}.</li>`).join("")}</ul>`:""}
       <h4>Progress data</h4>
       <div class="tw"><table class="datatable"><tr><th>Date</th>${Array.from({length:8},()=>"<th></th>").join("")}</tr><tr><td>Score</td>${Array.from({length:8},()=>"<td></td>").join("")}</tr></table></div>
@@ -1259,6 +1302,10 @@ function renderSheet(){
 ["student","grade","teacher","dates"].forEach(k=>$("#sh-"+k).addEventListener("input",e=>{state.head[k]=e.target.value; store.set("head",state.head);}));
 $("#sheetGoals").onclick = e=>{const b=e.target.closest("[data-rm]"); if(!b) return; state.sheet.splice(+b.dataset.rm,1); store.set("sheet",state.sheet); renderSheet();};
 $("#copySheet").onclick = ()=>copyText(sheetText(), "#sheetToast");
+$("#copyGoalsOnly").onclick = ()=>copyText(goalsOnlyText(), "#sheetToast");
+$("#nmOn").onchange = e=>{ NM.on = e.target.checked; store.set("nameMode", NM); renderSheet(); };
+$("#nmPh").oninput = e=>{ NM.ph = e.target.value; store.set("nameMode", NM); clearTimeout(drawNameBox._t); drawNameBox._t = setTimeout(renderSheet, 300); };
+$("#copyOnce").onclick = ()=>{ const n = $("#nmOnce").value.trim(); if(!n){ flash("#sheetToast","Type a name first"); return; } onceName = n; copyText(sheetText(), "#sheetToast"); onceName = ""; $("#nmOnce").value = ""; };
 let clearArmed=false;
 $("#clearSheet").onclick = e=>{
   if(!clearArmed){clearArmed=true; e.target.textContent="Click again to clear"; setTimeout(()=>{clearArmed=false; e.target.textContent="Clear sheet";},3000); return;}
