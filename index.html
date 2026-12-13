@@ -2324,8 +2324,13 @@ function openAdmin(on){
   if(on){ applyLayout(); drawAdmin(); adStatus(gh().on ? (gh().auto?"Publishes by itself":"Connected to GitHub") : "Saved on this device"); }
 }
 $("#adminToggle").hidden = !ADMIN; $("#openAdmin").hidden = !ADMIN;
-$("#adminToggle").onclick = ()=>openAdmin($("#adminBox").hidden);
-$("#openAdmin").onclick = ()=>openAdmin(true);
+window.openAdmin = openAdmin;
+/* On the normal site, Admin takes you to your admin view in Control Center; inside Control Center it opens the Admin box. */
+const IN_CC = (()=>{ try{ return window.top !== window && /\/ControlCenter\//.test(window.top.location.pathname); }catch(e){ return false; } })();
+const toCC = ()=>{ location.href = "https://cap136.github.io/ControlCenter/?site=iepgoalbank&mode=admin&open=igbAdmin"; };
+$("#adminToggle").onclick = ()=> IN_CC ? openAdmin($("#adminBox").hidden) : toCC();
+$("#openAdmin").onclick = ()=> IN_CC ? openAdmin(true) : toCC();
+$("#adminToggle").title = IN_CC ? "Open the Admin box" : "Go to your admin view in Control Center";
 $("#adClose").onclick = ()=>openAdmin(false);
 $("#adShrink").onclick = ()=>{ const b=$("#adminBox"); b.classList.toggle("small"); $("#adShrink").textContent = b.classList.contains("small") ? "+" : "–"; };
 (()=>{
