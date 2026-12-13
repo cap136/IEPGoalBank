@@ -202,6 +202,18 @@ body.editing [data-e]{outline:1px dashed color-mix(in srgb,var(--accent) 55%,tra
 body.editing [data-e]:focus{outline:2px solid var(--accent);background:var(--surface);color:var(--ink)}
 body.editing [data-e]:empty::before{content:"Type here";color:var(--muted)}
 .is-hidden{opacity:.45}
+/* ---- goal picker as a dropdown ---- */
+.ddbtn{display:none}
+body.pick-dd .search input{padding-right:48px}
+body.pick-dd .ddbtn{display:grid;place-items:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:8px;background:var(--sunk);color:var(--ink);cursor:pointer}
+body.pick-dd .ddbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+body.pick-dd .bank{grid-template-columns:minmax(0,1fr)}
+body.pick-dd .bank > div:first-child{position:relative}
+body.pick-dd #goalList{position:absolute;left:0;right:0;z-index:45;display:none;max-height:min(62vh,560px);overflow:auto;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+body.pick-dd #goalList.open{display:flex}
+body.pick-dd .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.viewbtn{margin-left:auto}
+@media (min-width:861px){body.pick-dd .chips{margin-bottom:8px}}
 /* ---- friendlier look ---- */
 html{scroll-behavior:smooth}
 .steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -341,9 +353,9 @@ select.mini{padding:1px 4px}
   <section id="view-bank">
     <div class="bank">
       <div>
-        <div class="search"><input id="q" type="search" placeholder="Search goals, skills or activities (e.g. sight words, coins, transitions)" aria-label="Search goals"></div>
+        <div class="search"><input id="q" type="search" placeholder="Search goals, skills or activities (e.g. sight words, coins, transitions)" aria-label="Search goals" role="combobox" aria-controls="goalList" aria-expanded="false" autocomplete="off"><button type="button" class="ddbtn" id="ddBtn" aria-label="Show goals"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
         <div class="chips" id="domainChips"></div>
-        <div class="row filterbar"><button type="button" class="pillbtn" id="moreFilters" aria-expanded="false">More filters</button><span class="countline" id="goalCount"></span><button type="button" class="linkbtn" id="clearFilters" hidden>Clear filters</button></div>
+        <div class="row filterbar"><button type="button" class="pillbtn" id="moreFilters" aria-expanded="false">More filters</button><span class="countline" id="goalCount"></span><button type="button" class="linkbtn" id="clearFilters" hidden>Clear filters</button><button type="button" class="pillbtn viewbtn" id="pickMode">Show as a list</button></div>
         <div class="filters" id="filterBox" hidden>
           <div class="field"><label for="abFilter">ABLLS-R area</label><select id="abFilter"><option value="">Any area</option></select></div>
           <div class="field"><label for="srcFilter">Source</label><select id="srcFilter"><option value="">All sources</option></select></div>
@@ -2111,6 +2123,7 @@ function drawAdmin(){
     ${row("Text font", `<select data-look="font">${fontOpts(L.font)}</select>`)}
     ${row("Heading font", `<select data-look="dfont">${fontOpts(L.dfont)}</select>`)}
     ${row("Text size", `<input type="range" min="80" max="140" step="5" data-look="size" value="${L.size||100}"><span>${L.size||100}%</span>`)}
+    ${row("Picking a goal", `<select data-look="pickMode"><option value="">Dropdown (search box)</option><option value="list" ${L.pickMode==="list"?"selected":""}>List beside the builder</option></select>`)}
     ${row("Shadows", `<select data-look="shadow"><option value="">None</option>${[["soft","Soft"],["strong","Strong"],["pop","Bold offset"]].map(([v,l])=>`<option value="${v}" ${L.shadow===v?"selected":""}>${l}</option>`).join("")}</select>`)}
     ${row("Outlines", `<select data-look="outline"><option value="">Thin (default)</option>${[["none","None"],["thick","Thick"],["bold","Extra thick"]].map(([v,l])=>`<option value="${v}" ${L.outline===v?"selected":""}>${l}</option>`).join("")}</select>`)}
     ${row("Rounded corners", `<input type="range" min="0" max="24" data-look="radius" value="${L.radius!=null&&L.radius!==""?L.radius:10}">`)}
@@ -2294,6 +2307,49 @@ renderBuilder = function(){ _renderBuilderF(); const b=$("#builder"); if(!b.quer
 const _renderSheetF = renderSheet;
 renderSheet = function(){ _renderSheetF(); if(typeof drawSteps==="function") drawSteps(); };
 drawSteps();
+
+/* ---- goal picker: dropdown (default) or list ---- */
+function pickMode(){ return store.get("pickMode", null) || ((EDITS.look||{}).pickMode==="list" ? "list" : "dd"); }
+function applyPickMode(){
+  const dd = pickMode()==="dd" && !EDITMODE;
+  document.body.classList.toggle("pick-dd", dd);
+  $("#pickMode").textContent = pickMode()==="dd" ? "Show as a list" : "Show as a dropdown";
+  if(!dd) closeDD(); else placeDD();
+}
+function placeDD(){ const s = $("#view-bank .search"), gl = $("#goalList"); gl.style.top = (s.offsetTop + s.offsetHeight + 6) + "px"; }
+function openDD(){ if(!document.body.classList.contains("pick-dd")) return; placeDD(); $("#goalList").classList.add("open"); $("#q").setAttribute("aria-expanded","true"); $("#ddBtn").setAttribute("aria-expanded","true"); const cur = $("#goalList .item[aria-current=\"true\"]"); if(cur && !state.q) cur.scrollIntoView({block:"nearest"}); }
+function closeDD(){ $("#goalList").classList.remove("open"); $("#q").setAttribute("aria-expanded","false"); $("#ddBtn").setAttribute("aria-expanded","false"); }
+$("#pickMode").onclick = ()=>{ store.set("pickMode", pickMode()==="dd" ? "list" : "dd"); applyPickMode(); };
+$("#ddBtn").onclick = e=>{ e.preventDefault(); $("#goalList").classList.contains("open") ? closeDD() : (openDD(), $("#q").focus({preventScroll:true})); };
+$("#q").addEventListener("focus", openDD);
+$("#q").addEventListener("input", openDD);
+$("#q").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); openDD(); const f = $("#goalList .item"); if(f) f.focus(); }
+  if(e.key==="Escape"){ closeDD(); }
+  if(e.key==="Enter"){ const f = $("#goalList .item"); if(f && document.body.classList.contains("pick-dd")){ e.preventDefault(); f.click(); } }
+});
+$("#goalList").addEventListener("keydown", e=>{
+  const it = e.target.closest(".item"); if(!it) return;
+  if(e.key==="ArrowDown"){ e.preventDefault(); const n = it.nextElementSibling; if(n && n.classList.contains("item")) n.focus(); }
+  if(e.key==="ArrowUp"){ e.preventDefault(); const p = it.previousElementSibling; if(p && p.classList.contains("item")) p.focus(); else $("#q").focus(); }
+  if(e.key==="Escape"){ closeDD(); $("#q").focus(); }
+});
+$("#goalList").addEventListener("click", e=>{
+  if(!document.body.classList.contains("pick-dd") || EDITMODE) return;
+  if(e.target.closest(".item")){ closeDD(); setTimeout(()=>{ $("#builder").scrollIntoView({block:"start"}); }, 0); }
+});
+document.addEventListener("pointerdown", e=>{ if(!$("#goalList").classList.contains("open")) return; if(e.target.closest("#goalList,#view-bank .search")) return; closeDD(); });
+window.addEventListener("resize", ()=>{ if($("#goalList").classList.contains("open")) placeDD(); });
+/* edit goals needs the list (drag to reorder) */
+const _setEditModeP = setEditMode;
+setEditMode = function(on){ _setEditModeP(on); applyPickMode(); };
+$("#editToggle").onclick = ()=>setEditMode(!EDITMODE);
+$("#editDone").onclick = ()=>setEditMode(false);
+const _applyLookP = applyLook;
+applyLook = function(){ _applyLookP(); applyPickMode(); };
+$("#domainChips").addEventListener("click", e=>{ if(e.target.closest("button")) setTimeout(openDD, 0); });
+["#abFilter","#srcFilter","#modeFilter","#lvlFilter"].forEach(sel=>$(sel).addEventListener("change", ()=>setTimeout(openDD, 0)));
+applyPickMode();
 
 renderAllBank(); renderActs(); renderSheet(); applyLayout();
 </script>
